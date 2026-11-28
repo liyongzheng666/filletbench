@@ -1,5 +1,6 @@
 """Keep the first-round public claims bound to the recorded model and tasks."""
 from collections import Counter
+import hashlib
 import json
 from pathlib import Path
 import unittest
@@ -56,3 +57,25 @@ class AstraSnapshotTests(unittest.TestCase):
             for k in ("OCC", "SMLib"):
                 referenced.update(x for x in (v[k]["input"], v[k]["result"]) if x)
         self.assertEqual(referenced, {p.stem for p in (EXPERIMENT / "mesh-assets").glob("*.js")})
+
+    def test_r8_followup_is_separate_and_contains_both_measured_results(self):
+        directory = EXPERIMENT / "followups/case17-r8"
+        record = json.loads((directory / "record.js").read_text().removeprefix("window.AstraCap17Followup=").removesuffix(";\n"))
+        first = self.views[record["case"], record["variant"]]
+        self.assertFalse(record["inFirstRound"])
+        self.assertEqual(record["firstRoundSha256"], self.snapshot["fingerprints"]["results"])
+        for kernel, field in (("OCC", "occMesh"), ("SMLib", "smlibMesh")):
+            self.assertEqual(first[kernel]["lane"], "planning_only")
+            self.assertIsNone(first[kernel]["result"])
+            self.assertEqual(first[kernel]["sourceHash"], record["sourceSha256"])
+            key = record[field]
+            script = (directory / f"{key}.js").read_text()
+            payload = script.removeprefix(f'window.FilletBench3D.receiveMesh("{key}",').removesuffix(");\n")
+            self.assertEqual(hashlib.sha256(payload.encode()).hexdigest()[:24], key)
+            mesh = json.loads(payload)
+            self.assertTrue(mesh["triangles"])
+            if kernel == "OCC":
+                arc, = mesh["fault_edges"]
+                self.assertTrue(all(abs(pt[0] - record["stopX"]) < 1e-6 for pt in arc["points"]))
+        self.assertEqual((record["rightInside"], record["rightProbeCount"]), (45, 45))
+        self.assertGreater(record["smlibX"][1], record["stopX"])

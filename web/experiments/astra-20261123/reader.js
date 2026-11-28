@@ -44,11 +44,11 @@ function dropViews(parent) {
     }
   }
 }
-function mesh(parent, id, angle, title) {
+function mesh(parent, id, angle, title, directory = "mesh-assets", options = {}) {
   const host = add(parent, "div", "载入三维网格…", "mesh-stage");
   host.setAttribute("aria-label", title);
   activeViews.set(host, null);
-  const ref = {id, path: "mesh-assets/" + id + ".js"};
+  const ref = {id, path: directory + "/" + id + ".js"};
   const failed = () => {
     if (activeViews.delete(host)) host.textContent = "三维窗口载入失败，请检查本地文件与浏览器 WebGL 支持。";
   };
@@ -56,7 +56,7 @@ function mesh(parent, id, angle, title) {
     failed();
     return;
   }
-  window.FilletBench3D.mount(host, ref, angle, () => q("linked").checked).then(viewer => {
+  window.FilletBench3D.mount(host, ref, angle, () => q("linked").checked, options).then(viewer => {
     if (activeViews.has(host)) activeViews.set(host, viewer);
     else viewer?.dispose();
   }).catch(failed);
@@ -180,6 +180,41 @@ function drawResult(v, kernel) {
 function populate(select, labels) {
   select.replaceChildren(...labels.map(text => new Option(text)));
 }
+function drawFollowup(c, v) {
+  const section = q("followup"), trial = window.AstraCap17Followup;
+  dropViews(section);
+  section.replaceChildren();
+  section.hidden = !trial || trial.case !== c.number || trial.variant !== v.id;
+  q("first-round-title").hidden = section.hidden;
+  if (section.hidden) return;
+  add(section, "h2", "补测 · 第 17 项 R8 指定端面封口").id = "followup-title";
+  add(section, "p", trial.date + " 独立补测，单列于首轮统计之外。要求圆角在 x = " +
+    trial.stopX + " mm 截停，右侧尖棱与实体保持原状。拖动任一模型可联动查看。");
+  const pair = add(section, "div", null, "followup-pair");
+  const directory = "followups/case17-r8";
+  for (const isOcc of [true, false]) {
+    const card = add(pair, "article", null, "card");
+    const heading = isOcc ? "OCC · Astra 选择的组合构造" : "SMLib · 普通全边固定对照";
+    add(card, "h3", heading);
+    add(card, "p", isOcc ? "x = 29 mm 截停，局部验收通过" : "圆角延伸到 x = 70 mm，指定封口未通过",
+        "status").dataset.tone = isOcc ? "pass" : "fail";
+    mesh(card, isOcc ? trial.occMesh : trial.smlibMesh, [.7, -1, .7], heading, directory,
+      {linkGroup:section, syncPan:true, annotationLabel:"封口共边"});
+    const end = isOcc ? trial.stopX : trial.smlibX[1];
+    const scale = add(card, "div", null, "span-scale");
+    scale.setAttribute("aria-hidden", "true");
+    add(scale, "span").style.width = Math.min(100, end/trial.extentX*100) + "%";
+    add(scale, "i").style.left = trial.stopX/trial.extentX*100 + "%";
+    add(card, "p", "圆角实测范围 x ≈ 0…" + number(end) + " mm，刻线为指定端面 x = 29 mm。");
+    add(card, "p", isOcc
+      ? "红线为圆角与端盖的实际共边，弧长 " + trial.capArcLength.toFixed(4) + " mm。右侧实体双向体积差为 0，STEP 读回通过。"
+      : "整边 R8 调用返回 1000，SMB 读回通过。保护区 " + trial.rightInside + "/" + trial.rightProbeCount +
+        " 个探针由实体外变为实体内。该对照仅传入边与半径，未调用指定端面封口接口。");
+  }
+  const proof = add(section, "a", "补测数据与证据指纹");
+  proof.href = directory + "/record.js";
+  proof.download = "case17-r8-followup.js";
+}
 function show(index, updateUrl) {
   current = index;
   const {c, v, i, j} = entries[index];
@@ -189,6 +224,7 @@ function show(index, updateUrl) {
   q("case-title").textContent = String(c.number).padStart(2, "0") + " · " + c.title;
   q("previous").disabled = index === 0;
   q("next").disabled = index === entries.length - 1;
+  drawFollowup(c, v);
   dropViews(q("comparison"));
   q("comparison").replaceChildren();
   drawTask(v, c);
@@ -212,5 +248,14 @@ q("variants").addEventListener("change", () => show(entries.findIndex(row =>
 q("previous").addEventListener("click", () => show(current - 1, true));
 q("next").addEventListener("click", () => show(current + 1, true));
 window.addEventListener("hashchange", () => { if (current !== fromHash()) show(fromHash(), false); });
+function focusFollowup() {
+  if (location.hash === "#17/cap-r8" && !q("followup").hidden)
+    q("followup").scrollIntoView({block:"start"});
+}
+q("cap17-shortcut").addEventListener("click", () => requestAnimationFrame(() => {
+  if (current !== fromHash()) show(fromHash(), false);
+  focusFollowup();
+}));
 for (const [name, fingerprint] of Object.entries(snapshot.fingerprints)) fact(q("hashes"), name + ".json", fingerprint);
 show(fromHash(), false);
+requestAnimationFrame(focusFollowup);
