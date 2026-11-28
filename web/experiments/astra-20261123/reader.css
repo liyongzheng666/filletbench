@@ -15,3 +15,8 @@
 .span-scale i{position:absolute;top:-4px;height:18px;border-left:2px solid #8d2d24}
 #first-round-title{margin:14px 0 8px}
 @media(max-width:640px){.followup-pair{grid-template-columns:1fr}}
+
+.task-figure{margin:10px 0 4px}
+.task-figure img,.task-reference img{display:block;width:100%;height:auto;max-height:340px;object-fit:contain;border:1px solid #d8e3ed;border-radius:5px;background:#f5f8fc}
+.task-figure figcaption,.task-reference .muted{font-size:.76rem;color:#49616e;margin:4px 0}
+.task-reference button{font-size:.8rem;padding:4px 7px;margin:3px 0}

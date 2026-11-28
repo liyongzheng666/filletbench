@@ -73,6 +73,7 @@ function drawTask(v, c) {
   const card = panel("任务与校准目标");
   add(card, "p", v.label);
   if (v.constraint) add(card, "p", v.constraint);
+  window.AstraTaskReference?.mount(card, c.number, v.id);
   const facts = add(card, "dl", null, "facts");
   function expected(field, name, format) {
     const left = v.OCC[field] || [], right = v.SMLib[field] || [];

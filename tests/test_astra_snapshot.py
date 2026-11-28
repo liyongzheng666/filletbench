@@ -58,6 +58,15 @@ class AstraSnapshotTests(unittest.TestCase):
                 referenced.update(x for x in (v[k]["input"], v[k]["result"]) if x)
         self.assertEqual(referenced, {p.stem for p in (EXPERIMENT / "mesh-assets").glob("*.js")})
 
+    def test_task_figures_and_local_reference_mapping_follow_the_snapshot(self):
+        data = json.loads((EXPERIMENT / "task-figures.js").read_text().removeprefix(
+            "window.AstraTaskFigures=").removesuffix(";\n"))
+        self.assertEqual(set(data["figures"]), {f"{n}/{key}" for n, key in self.views})
+        self.assertTrue(all(f["edges"] or f["faces"] for f in data["figures"].values()))
+        for number, ref in data["references"].items():
+            original = json.loads((WEB / f"data/original-occ/cases/{int(number):02}.json").read_text())
+            self.assertEqual((ref["id"], ref["hash"]), (original["id"], original["reference"]["expected_pdf_sha256"]))
+
     def test_r8_followup_is_separate_and_contains_both_measured_results(self):
         directory = EXPERIMENT / "followups/case17-r8"
         record = json.loads((directory / "record.js").read_text().removeprefix("window.AstraCap17Followup=").removesuffix(";\n"))
