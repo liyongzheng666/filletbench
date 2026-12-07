@@ -645,7 +645,7 @@ function drawHeadToHeadOverview() {
         headline: `OCC 共有 ${agg.occ.drops} 例仅在 STEP 往返丢失精度（-25.2%）`,
         points: [
           `含 STEP 严苛总榜 OCC 账面仅 ${agg.occ.strict}/${agg.occ.exec}（${pct(agg.occ.strict, agg.occ.exec)}），但被判 step_roundtrip_failed 的 ${agg.occ.drops} 个槽位（低 1 · 中 13 · 高 12）在原生构型、6 项 BOPAlgo 检查与 .brep 回读下均 100% 通过。`,
-          `跨格式 .brep → .step → .brep 触发曲面参数曲线精度失配（BOPAlgo_InvalidCurveOnSurface / 面积体积微漂移），而 SMLib 仅检自家无损 .smb 读写，不应凭跨格式榜单误判 OCC 倒角弱于 SMLib。`
+          `跨格式 .brep → .step → .brep 触发曲面参数曲线精度失配（BOPAlgo_InvalidCurveOnSurface / 面积体积微漂移），而 SMLib 仅检自家无损 .smb 读写，不应凭跨格式榜单误判 OCC 圆角弱于 SMLib。`
         ]
       },
       {
