@@ -843,7 +843,10 @@ function show(index, updateUrl) {
       tierBadge.hidden = true;
     }
   }
-  q("benchmarkLink").href = "../../index.html#" + String(c.number).padStart(2, "0") + "/" + encodeURIComponent(v.id);
+  const unifiedHref = "../../index.html#" + String(c.number).padStart(2, "0") + "/" + encodeURIComponent(v.id);
+  q("benchmarkLink").href = unifiedHref;
+  const portal = q("unifiedPortalLink");
+  if (portal) portal.href = unifiedHref;
 
   drawHeadToHeadVariant(c, v);
   drawFollowup(c, v);

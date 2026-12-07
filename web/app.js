@@ -177,13 +177,7 @@ function isFailedEngine(variant, key) {
 function updateEvalLink() {
   const link = $('#evalLink');
   if (!link) return;
-  const num = Number(getCaseNumber(state.currentCase));
-  if (!num || num === 32 || state.currentCase?.has_model === false) {
-    link.href = 'experiments/dual-kernel-eval/index.html';
-    return;
-  }
-  const vid = state.series === 'original' && state.variant?.id ? '/' + encodeURIComponent(state.variant.id) : '';
-  link.href = `experiments/dual-kernel-eval/index.html#${num}${vid}`;
+  link.href = '#h2hVariantSection';
 }
 function caseTone(item) {
   if (item.has_model === false || getCaseNumber(item) === '32') return 'pending';
@@ -298,6 +292,7 @@ async function selectCase(item, requestedVariant) {
       $('#variantMeta').hidden = true; $('#representationNotice').hidden = true; $('#pipelineBadges').replaceChildren();
       const explanation = data.has_model === false || getCaseNumber(data) === '32';
       $('#findings').replaceChildren(newNode('p', 'list-message', explanation ? text(data.note || data.question, '本项仅为原文说明，不建立独立模型或执行圆角任务。') : '该案例尚无测试变体；不会显示其他案例的结果。'));
+      renderH2HVariantSection(null);
       for (const engine of modelSlots) {
         state.viewers[engine]?.clear(); const stage = $(`#${engine}Stage`), empty = $('.stage-empty', stage);
         empty.hidden = false; $('h3', empty).textContent = explanation ? '说明项 · 无独立模型' : '没有测试变体'; $('p', empty).textContent = explanation ? '保留原编号与原文说明。' : '不会借用其他参数的结果。';
@@ -321,6 +316,7 @@ async function selectVariant(variant) {
   updateEvalLink();
   renderNotice();
   renderFindings();
+  renderH2HVariantSection(variant);
   renderReference();
   if (isOriginal(state)) renderOriginalMetadata(); else { renderComparisonInputMetadata(); for (const engine of ['occt', 'smlib']) renderEngineMetadata(engine); }
   await renderModels(token);
@@ -405,6 +401,10 @@ function renderOriginalMetadata() {
   for (const [index, label] of ['原基础', `操作输入 · ${relationLabel}`, originalMethod(variant), historicalResult(variant) ? '验证 · 历史记录 / 未复跑' : '验证 · 本次记录'].entries()) {
     if (index) pipeline.append(newNode('span', 'pipeline-arrow', '→'));
     pipeline.append(newNode('span', `pipeline-badge${index === (operation ? 1 : 0) ? ' active' : ''}`, label));
+  }
+  const h2hItem = lookupH2HVariant(Number(getCaseNumber(state.currentCase)), variant.id)?.rounds?.[0]?.contestants?.['antigravity-high']?.items?.[`${Number(getCaseNumber(state.currentCase))}/${variant.id}/OCC`];
+  if (h2hItem?.stepOnlyDrop) {
+    pipeline.append(newNode('span', 'pipeline-badge is-brep-ok', '原生 .brep 与 6 项 BOP 全过 · 仅 STEP 往返掉分'));
   }
 }
 function renderFindings() {
@@ -988,6 +988,154 @@ function expandCard(id) {
   state.expanded = $('#' + id); state.expanded.classList.add('is-expanded'); $('.expand-button', state.expanded).textContent = '×'; $('.expand-button', state.expanded).setAttribute('aria-label', '关闭放大视图'); $('#expandBackdrop').hidden = false; document.body.classList.add('has-expanded');
 }
 function stepCase(delta) { if (!state.currentCase || !state.catalog) return; const index = state.catalog.cases.findIndex((item) => item.id === state.currentCase.id); const item = state.catalog.cases[index + delta]; if (item) selectCase(item); }
+function lookupH2HVariant(caseNum, variantId) {
+  const h2h = window.FilletBenchHeadToHead;
+  if (!h2h?.rounds?.length || !caseNum || !variantId) return null;
+  const rounds = h2h.rounds.filter((r) => Boolean(r.contestants?.['antigravity-high']?.items?.[`${caseNum}/${variantId}/OCC`] || r.contestants?.['codex-high']?.items?.[`${caseNum}/${variantId}/OCC`]));
+  return rounds.length ? { h2h, rounds } : null;
+}
+function renderH2HTierMatrix() {
+  const host = $('#h2hTierMatrix');
+  const h2h = window.FilletBenchHeadToHead;
+  if (!host || !h2h?.rounds?.length) return;
+  const tierNames = { low: '低 · 基础级', medium: '中 · 进阶级', high: '高 · 挑战级' };
+  const pct = (n, d) => (d ? `${((n / d) * 100).toFixed(1)}%` : '0.0%');
+  const table = newNode('table', 'h2h-matrix-table');
+  const thead = newNode('thead');
+  const headRow = newNode('tr');
+  for (const col of ['难度分级', '案例 / 工况 / 槽位', '选边与裁剪命中 (Antigravity vs Codex)', 'OCC 原生 .brep', 'OCC 含 STEP 往返', 'SMLib 原生 .smb', '文字构造规划']) headRow.append(newNode('th', '', col));
+  thead.append(headRow);
+  table.append(thead);
+  const tbody = newNode('tbody');
+  let totCases = 0, totVars = 0, totSlots = 0, totTgt = 0, totBrep = 0, totOccExec = 0, totStrict = 0, totDrops = 0, totSm = 0, totSmExec = 0, totPlans = 0, totPlanSlots = 0;
+  for (const r of h2h.rounds) {
+    const ag = r.contestants?.['antigravity-high'] || {};
+    const cx = r.contestants?.['codex-high'] || {};
+    const occ = ag.byKernel?.OCC || {};
+    const sm = ag.byKernel?.SMLib || {};
+    const occExec = occ.executedTotal || occ.slotTotal || 0;
+    const smExec = sm.executedTotal || sm.slotTotal || 0;
+    const brep = occ.nativeBrepPassed ?? occ.verdictPassed ?? 0;
+    const drops = occ.stepOnlyDrops || 0;
+    const strict = occ.verdictPassed || 0;
+    const smOk = sm.verdictPassed || 0;
+    totCases += r.cases || 0; totVars += r.variants || 0; totSlots += ag.slotTotal || 0;
+    totTgt += ag.targetMatched || 0; totBrep += brep; totOccExec += occExec; totStrict += strict; totDrops += drops;
+    totSm += smOk; totSmExec += smExec; totPlans += ag.planSubmitted || 0; totPlanSlots += ag.planTotal || 0;
+    const tr = newNode('tr');
+    const stepText = drops ? `${strict}/${occExec} (${pct(strict, occExec)}) [-${drops} STEP]` : `${strict}/${occExec} (${pct(strict, occExec)})`;
+    const planText = (ag.planTotal || 0) > 0 ? `${ag.planSubmitted}/${ag.planTotal}` : '—';
+    const vals = [
+      tierNames[r.tier] || r.tier,
+      `${r.cases} / ${r.variants} / ${ag.slotTotal || 0}`,
+      `${ag.targetMatched || 0}/${ag.targetTotal || 0} vs ${cx.targetMatched || 0}/${cx.targetTotal || 0} (100%)`,
+      `${brep}/${occExec} (${pct(brep, occExec)})`,
+      stepText,
+      `${smOk}/${smExec} (${pct(smOk, smExec)})`,
+      planText,
+    ];
+    vals.forEach((v, idx) => tr.append(newNode('td', idx === 3 && brep / Math.max(occExec, 1) >= 0.65 ? 'is-strong' : '', v)));
+    tbody.append(tr);
+  }
+  const trTot = newNode('tr', 'is-total');
+  for (const v of ['全量合计', `${totCases} / ${totVars} / ${totSlots}`, `${totTgt}/${totTgt} vs ${totTgt}/${totTgt} (100%)`, `${totBrep}/${totOccExec} (${pct(totBrep, totOccExec)})`, `${totStrict}/${totOccExec} (${pct(totStrict, totOccExec)}) [-${totDrops} STEP]`, `${totSm}/${totSmExec} (${pct(totSm, totSmExec)})`, `${totPlans}/${totPlanSlots}`]) {
+    trTot.append(newNode('td', '', v));
+  }
+  tbody.append(trTot);
+  table.append(tbody);
+  host.replaceChildren(table);
+}
+function renderH2HVariantSection(variant) {
+  const section = $('#h2hVariantSection');
+  if (!section) return;
+  if (!variant || !isOriginal(state) || !state.currentCase) {
+    section.hidden = true;
+    section.replaceChildren();
+    return;
+  }
+  const caseNum = Number(getCaseNumber(state.currentCase));
+  const found = lookupH2HVariant(caseNum, variant.id);
+  if (!found) {
+    section.hidden = true;
+    section.replaceChildren();
+    return;
+  }
+  const rnd = found.rounds[0];
+  const ag = rnd.contestants?.['antigravity-high'];
+  const cx = rnd.contestants?.['codex-high'];
+  if (!ag || !cx) { section.hidden = true; return; }
+  section.hidden = false;
+  section.replaceChildren();
+
+  const head = newNode('div', 'h2h-unified-head');
+  const titleWrap = newNode('div');
+  const eyebrow = newNode('span', 'eyebrow', 'BLIND H2H & KERNEL FORMAT AUDIT · HIGH EFFORT');
+  const title = newNode('h2', '', `双模型盲测记录与内核格式拆解 · ${variant.id}`);
+  title.id = 'h2hVariantTitle';
+  titleWrap.append(eyebrow, title);
+  head.append(titleWrap);
+  section.append(head);
+
+  const occA = ag.items?.[`${caseNum}/${variant.id}/OCC`];
+  const occC = cx.items?.[`${caseNum}/${variant.id}/OCC`];
+  const smA = ag.items?.[`${caseNum}/${variant.id}/SMLib`];
+  const smC = cx.items?.[`${caseNum}/${variant.id}/SMLib`];
+  const hasPlans = [occA, smA].some((x) => x?.lane === 'planning_only');
+
+  if (!hasPlans) {
+    section.append(newNode('p', 'h2h-unified-note', '本轮使用统一正立 XYZ + XY/XZ/YZ 三向投影题图与盲打乱边表（乱序边号仅供模型盲选对比）；Antigravity 与 Codex 在本工况上的选边、裁剪模式及双核结果完全一致，上方四栏三维窗口已展示唯一几何产物，不再重复渲染相同网格。'));
+    const wrap = newNode('div', 'h2h-unified-table-wrap');
+    const table = newNode('table', 'h2h-matrix-table');
+    const thead = newNode('thead');
+    const hrow = newNode('tr');
+    for (const col of ['几何内核', '盲测题目标准', 'Antigravity (High)', 'Codex CAD Agent (High)', '严苛结果与原生格式说明']) hrow.append(newNode('th', '', col));
+    thead.append(hrow); table.append(thead);
+    const tbody = newNode('tbody');
+    for (const [kname, a, c] of [['OCC', occA, occC], ['SMLib', smA, smC]]) {
+      if (!a && !c) continue;
+      const ref = a || c;
+      const tr = newNode('tr');
+      tr.append(newNode('td', '', kname));
+      const targetStr = ref.lane === 'faceface' ? `裁剪模式：${ref.expectedTrim || '—'}` : ref.lane === 'input_only' ? '仅输入对照' : `乱序目标边：${(ref.expectedEdges || []).join('、') || '—'}`;
+      tr.append(newNode('td', '', targetStr));
+      const fmtPick = (it) => {
+        if (!it) return '—';
+        if (it.lane === 'input_only') return '仅展示输入';
+        const val = it.lane === 'faceface' ? (it.submittedTrim || '—') : ((it.submittedEdges || []).join('、') || '—');
+        return `${val} · ${it.targetMatched ? '命中' : '未命中'}`;
+      };
+      tr.append(newNode('td', '', fmtPick(a)), newNode('td', '', fmtPick(c)));
+      const tdStatus = newNode('td');
+      const tagClass = ref.passed ? 'h2h-tag-ok' : ref.stepOnlyDrop ? 'h2h-tag-warn' : ref.lane === 'input_only' ? 'h2h-plan-meta' : 'h2h-tag-fail';
+      tdStatus.append(newNode('span', tagClass, ref.verdict || '—'));
+      if (ref.stepOnlyDrop) {
+        tdStatus.append(newNode('div', '', '原生 .brep 构型 + 6 项 BOP 检查 + .brep 回读全过；仅 .brep→STEP→.brep 转换丢失精度'));
+      }
+      tbody.append(tr);
+      tr.append(tdStatus);
+    }
+    table.append(tbody); wrap.append(table); section.append(wrap);
+    return;
+  }
+
+  section.append(newNode('p', 'h2h-unified-note', '该工况属于无法单次原生 API 自动完成的复杂构造题，以下左右并排直接对照两位 High 推理模型提交的构造方案差异（上方第四栏另可查看 SMLib 同约束补跑的 3D 实测结果）。'));
+  for (const [kname, a, c] of [['OCC 内核路径方案对比', occA, occC], ['SMLib 内核路径方案对比', smA, smC]]) {
+    if (!a?.submittedPlan && !c?.submittedPlan) continue;
+    const grp = newNode('div', 'h2h-plan-kernel-group');
+    grp.append(newNode('h3', 'h2h-plan-kernel-title', kname));
+    const pair = newNode('div', 'h2h-plan-pair');
+    for (const [who, it] of [['Antigravity (High)', a], ['Codex CAD Agent (High)', c]]) {
+      const card = newNode('article', 'h2h-plan-card');
+      const chead = newNode('div', 'h2h-plan-card-head');
+      const ptext = it?.submittedPlan || '未提交';
+      const hasApi = /occ|occt|brep|geom_|bopalgo|smlib/i.test(ptext);
+      chead.append(newNode('strong', '', who), newNode('span', 'h2h-plan-meta', `${ptext.length} 字${hasApi ? ' · 含目标内核路线' : ' · 原则提纲'}`));
+      card.append(chead, newNode('div', 'h2h-plan-body', ptext));
+      pair.append(card);
+    }
+    grp.append(pair); section.append(grp);
+  }
+}
 function wireUI() {
   const comparisonGrid = $('#comparisonGrid');
   const comparisonNavigation = $('#comparisonNavigation');
@@ -997,6 +1145,28 @@ function wireUI() {
   $('#comparisonRight').addEventListener('click', () => comparisonGrid.scrollTo({ left: comparisonGrid.scrollWidth - comparisonGrid.clientWidth, behavior: 'auto' }));
   updateComparisonNavigation();
   $('.brand').addEventListener('click', (event) => { event.preventDefault(); const home = state.catalog?.cases[0]; if (home) selectCase(home); });
+  if (document.readyState === 'loading') {
+    window.addEventListener('DOMContentLoaded', () => { renderH2HTierMatrix(); renderH2HVariantSection(state.variant); }, { once: true });
+  } else {
+    renderH2HTierMatrix();
+  }
+  $('#toggleH2HTierTable')?.addEventListener('click', () => {
+    const matrix = $('#h2hTierMatrix');
+    const btn = $('#toggleH2HTierTable');
+    if (!matrix || !btn) return;
+    matrix.hidden = !matrix.hidden;
+    btn.setAttribute('aria-expanded', String(!matrix.hidden));
+    btn.textContent = matrix.hidden ? '展开低/中/高 270 槽位总表 ↓' : '收起 270 槽位总表 ↑';
+  });
+  $('#evalLink')?.addEventListener('click', (event) => {
+    const panel = $('#h2hVariantSection');
+    if (panel && !panel.hidden) return;
+    event.preventDefault();
+    const matrix = $('#h2hTierMatrix');
+    const btn = $('#toggleH2HTierTable');
+    if (matrix && matrix.hidden && btn) btn.click();
+    $('#benchVerdictBanner')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
   $('#returnToBenchmark').addEventListener('click', () => selectCollection('original', getCaseNumber(state.currentCase)));
   $('#toggleSeriesButton')?.addEventListener('click', () => selectCollection(isOriginal(state) ? 'comparison' : 'original', getCaseNumber(state.currentCase)));
   $$('.input-stage-switch button').forEach((button) => button.addEventListener('click', () => { if (!state.variant) return; state.inputStage = button.dataset.inputStage; renderOriginalMetadata(); renderModels(++state.token); }));

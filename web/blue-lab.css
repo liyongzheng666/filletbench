@@ -197,5 +197,28 @@ body.blue-lab .bench-verdict-item .bvi-stat b {color:#1648a8}
 body.blue-lab .bench-verdict-item.is-engine .bvi-stat b {color:#11694b}
 body.blue-lab .bench-verdict-item.is-step .bvi-stat b {color:#9d5c08}
 body.blue-lab .bench-verdict-item p {margin:0;font-size:11.5px;line-height:1.55;color:#4f688d}
-@media(max-width:1100px){body.blue-lab .main{padding-inline:18px}body.blue-lab .comparison-grid{grid-template-columns:repeat(4,minmax(240px,1fr))}body.blue-lab .view-controls{margin-left:auto}body.blue-lab .bench-verdict-grid{grid-template-columns:1fr}}
+body.blue-lab .h2h-tier-matrix {margin-top:12px;padding-top:12px;border-top:1px solid #e1eaf8;overflow-x:auto}
+body.blue-lab .h2h-matrix-table {width:100%;border-collapse:collapse;font-size:12px;min-width:680px;background:#fff}
+body.blue-lab .h2h-matrix-table th,body.blue-lab .h2h-matrix-table td {padding:7px 9px;text-align:left;border-bottom:1px solid #e6edf8;vertical-align:top}
+body.blue-lab .h2h-matrix-table th {font-size:11px;font-weight:700;color:#4c658b;background:#f7faff}
+body.blue-lab .h2h-matrix-table tr.is-total td {font-weight:700;background:#f4f8ff}
+body.blue-lab .h2h-tag-ok {display:inline-block;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:650;color:#12684a;background:#eaf7f1;border:1px solid #bce4d2}
+body.blue-lab .h2h-tag-warn {display:inline-block;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:650;color:#8e5306;background:#fff6e2;border:1px solid #edd091}
+body.blue-lab .h2h-tag-fail {display:inline-block;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:650;color:#a52936;background:#fff0f1;border:1px solid #f2c4c9}
+body.blue-lab .h2h-unified-section {margin:24px 0 6px;padding:16px 18px;background:#fff;border:1px solid #d4e1f5;border-radius:10px;box-shadow:0 3px 12px #17366906;scroll-margin-top:78px}
+body.blue-lab .h2h-unified-head {display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+body.blue-lab .h2h-unified-head h2 {margin:3px 0 0;font-size:17px;color:#142b51}
+body.blue-lab .h2h-unified-note {margin:0 0 12px;font-size:12px;line-height:1.65;color:#526b90}
+body.blue-lab .h2h-unified-table-wrap {overflow-x:auto;border:1px solid #e2eaf7;border-radius:8px}
+body.blue-lab .h2h-plan-kernel-group {margin-top:14px}
+body.blue-lab .h2h-plan-kernel-group:first-of-type {margin-top:0}
+body.blue-lab .h2h-plan-kernel-title {margin:0 0 8px;font-size:13px;font-weight:700;color:#214a8a;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+body.blue-lab .h2h-plan-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+body.blue-lab .h2h-plan-card {border:1px solid #dde6f5;border-radius:8px;padding:12px 13px;background:#f9fbff;display:flex;flex-direction:column;gap:8px;min-width:0}
+body.blue-lab .h2h-plan-card-head {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+body.blue-lab .h2h-plan-card-head strong {font-size:13px;color:#142b51}
+body.blue-lab .h2h-plan-meta {font-size:11px;padding:2px 8px;border-radius:999px;background:#edf4ff;color:#215be4;border:1px solid #ccddfb;font-weight:650}
+body.blue-lab .h2h-plan-body {font-size:12px;line-height:1.68;color:#344c72;white-space:pre-wrap;overflow-wrap:anywhere;max-height:280px;overflow-y:auto;padding-right:4px}
+body.blue-lab .pipeline-badge.is-brep-ok {color:#12684a;border-color:#bde4d2;background:#eef9f3;font-weight:650}
+@media(max-width:1100px){body.blue-lab .main{padding-inline:18px}body.blue-lab .comparison-grid{grid-template-columns:repeat(4,minmax(240px,1fr))}body.blue-lab .view-controls{margin-left:auto}body.blue-lab .bench-verdict-grid,body.blue-lab .h2h-plan-pair{grid-template-columns:1fr}}
 @media(max-width:720px){body.blue-lab .topbar{padding-inline:12px;gap:10px}body.blue-lab .sidebar{width:264px}body.blue-lab .main{margin-left:0;padding:83px 14px 24px}body.blue-lab .case-title-line h1{font-size:24px}body.blue-lab .variant-select{min-width:0;width:100%;flex-basis:100%}body.blue-lab .variant-select select{width:100%;min-width:0}body.blue-lab .control-label{display:none}body.blue-lab .view-controls{flex-wrap:wrap;justify-content:flex-start;width:100%}body.blue-lab .comparison-grid{grid-template-columns:1fr;overflow-x:visible;margin-inline:0;padding-inline:0}body.blue-lab .comparison-grid .model-stage,body.blue-lab .comparison-grid .reference-stage{height:340px;min-height:300px}body.blue-lab .comparison-grid .viewer-card.is-expanded{inset:2vh 3vw}body.blue-lab .comparison-grid .viewer-card.is-expanded .model-stage,body.blue-lab .comparison-grid .viewer-card.is-expanded .reference-stage{height:auto;min-height:0}body.blue-lab .repo-link{padding:6px 8px;font-size:10px}}
