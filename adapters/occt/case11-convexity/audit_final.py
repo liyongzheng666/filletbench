@@ -1,20 +1,31 @@
 """Verify visible transition convexity from actual BREP surfaces/material."""
+import argparse
 import json
 from pathlib import Path
 import sys
-from OCP.BRepAdaptor import BRepAdaptor_Surface
-from OCP.BRepTools import BRepTools
-from OCP.BRepLProp import BRepLProp_SLProps
-from OCP.BRepClass3d import BRepClass3d_SolidClassifier
-from OCP.GeomAbs import GeomAbs_Cylinder
-from OCP.TopAbs import TopAbs_FACE, TopAbs_SOLID, TopAbs_REVERSED, TopAbs_IN
-from OCP.TopoDS import TopoDS
-from OCP.gp import gp_Pnt
-import build
+
+
+def parse_args():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("run_dir", nargs="?", type=Path, help="Run directory containing before.brep and report.json")
+    parser.add_argument("--output", dest="output_dir", type=Path, help="Alias for run_dir")
+    return parser.parse_args()
 
 
 def main():
-    out=(Path(sys.argv[1]) if len(sys.argv)>1 else build.REPO/'runs/case11-convexity/candidate-v6').resolve()
+    args = parse_args()
+    from OCP.BRepAdaptor import BRepAdaptor_Surface
+    from OCP.BRepTools import BRepTools
+    from OCP.BRepLProp import BRepLProp_SLProps
+    from OCP.BRepClass3d import BRepClass3d_SolidClassifier
+    from OCP.GeomAbs import GeomAbs_Cylinder
+    from OCP.TopAbs import TopAbs_FACE, TopAbs_SOLID, TopAbs_REVERSED, TopAbs_IN
+    from OCP.TopoDS import TopoDS
+    from OCP.gp import gp_Pnt
+    import build
+
+    selected = args.output_dir or args.run_dir or (build.REPO / 'runs/case11-convexity/candidate-v6')
+    out = selected.resolve()
     shape=build.g.read(out/'before.brep');solid=TopoDS.Solid_s(build.g.shapes(shape,TopAbs_SOLID)[0]);rows=[]
     for i,raw in enumerate(build.g.shapes(shape,TopAbs_FACE),1):
         face=TopoDS.Face_s(raw);surf=BRepAdaptor_Surface(face)

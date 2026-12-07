@@ -1,7 +1,7 @@
 /* Blue Lab: selected production design. Prototype source is retained separately. */
 body.blue-lab {
   --brand:#215be4; --ink:#142b51; --muted:#5f7392; --line:#dce4f0;
-  --green:var(--brand); --accent:#dbe8ff; --sidebar:210px;
+  --green:var(--brand); --accent:#dbe8ff; --sidebar:240px;
   color:var(--ink); background:#f4f7fc; font-size:14px;
 }
 body.blue-lab .topbar {height:64px;padding:0 22px;gap:25px;background:#fff;border-color:var(--line);box-shadow:0 2px 10px #17336205}
@@ -13,7 +13,7 @@ body.blue-lab .top-context {font-size:11px;color:#536a8c}
 body.blue-lab .context-dot,body.blue-lab .tiny-dot {background:#2862ea}
 body.blue-lab .context-divider {color:#bdcce3}
 body.blue-lab .local-tag,body.blue-lab .local-tag>span {color:#5b769e}
-body.blue-lab .repo-link {border-color:var(--line);color:#294b7c;font-size:11px;padding:8px 12px}
+body.blue-lab .repo-link {border-color:var(--line);color:#294b7c;font-size:11px;padding:8px 12px;white-space:nowrap}
 body.blue-lab .repo-link:hover {border-color:#88aafa;background:#f6f9ff}
 body.blue-lab .sidebar {top:64px;width:var(--sidebar);padding:22px 11px 0;background:#fff;border-color:var(--line)}
 body.blue-lab .eyebrow {color:#6681a7;font-size:9px;letter-spacing:1.5px}
@@ -41,7 +41,8 @@ body.blue-lab .case-list-dot {background:#9daec8}
 body.blue-lab .case-list-dot.failed {background:#cd424e}
 body.blue-lab .case-list-dot.pending {background:#c88b25}
 body.blue-lab .case-list-dot.passed {background:#249675}
-body.blue-lab .sidebar-bottom {padding:15px 5px;color:#60769b;font-size:10px}
+body.blue-lab .sidebar-bottom {padding:15px 5px;color:#60769b;font-size:10px;align-items:center}
+body.blue-lab .sidebar-bottom-actions {display:flex;gap:8px;margin-left:auto;align-items:center}
 body.blue-lab .sidebar-bottom small {color:#7a8eae}
 body.blue-lab .main {margin-left:var(--sidebar);padding:85px 23px 24px;max-width:2200px}
 body.blue-lab .collection-description {color:#647da2;font-size:12px;margin:0 0 10px}
@@ -75,18 +76,19 @@ body.blue-lab .pipeline-badges {width:auto;gap:4px}
 body.blue-lab .pipeline-badge {font-size:9px;color:#5a759b;border-color:#dce4ef;background:#f8faff}
 body.blue-lab .pipeline-badge.active {color:#3569ba;border-color:#c5d8fa;background:#edf4ff}
 body.blue-lab .pipeline-arrow {color:#8aa3c6}
-body.blue-lab .representation-notice {color:#845719;border-color:#eed9b1;background:#fff8ea;font-size:11px;line-height:1.65;padding:8px 11px;margin:0 0 12px;border-radius:6px}
+body.blue-lab .representation-notice {color:#845719;border-color:#eed9b1;background:#fff8ea;font-size:11px;line-height:1.65;padding:8px 11px;margin:0 0 12px;border-radius:6px;flex-wrap:wrap}
+body.blue-lab .notice-link {display:inline-flex;align-items:center;color:var(--brand);font-weight:600;text-decoration:underline;white-space:nowrap}
 body.blue-lab .comparison-navigation {color:#5275a7;font-size:11px;margin:8px 0}
 body.blue-lab .comparison-grid {grid-template-columns:repeat(4,minmax(226px,1fr));gap:10px;scrollbar-color:#b8cdf3 transparent;padding-bottom:6px}
 body.blue-lab .comparison-grid .viewer-card {border-color:#d6e2f3;border-radius:8px;box-shadow:0 3px 8px #17366907;background:#fff}
-body.blue-lab .comparison-grid .viewer-header {position:relative;display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:6px;padding:10px 12px;height:90px;min-height:90px;flex:0 0 90px;background:#fff;border-bottom-color:#e1e8f4}
-body.blue-lab .comparison-grid .viewer-header>div:first-child {padding:0 25px 0 0;display:flex;align-items:center;gap:5px 7px;flex-wrap:wrap}
+body.blue-lab .comparison-grid .viewer-header {position:relative;display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:6px;padding:10px 12px;height:auto;min-height:88px;flex:0 0 auto;background:#fff;border-bottom-color:#e1e8f4}
+body.blue-lab .comparison-grid .viewer-header>div:first-child {padding:0 54px 0 0;display:flex;align-items:center;gap:5px 7px;flex-wrap:wrap}
 body.blue-lab .comparison-grid .viewer-index {display:inline;color:#668cc5;font-size:10px;line-height:17px}
 body.blue-lab .comparison-grid .viewer-header h2 {font-size:13px;color:#173b70;white-space:nowrap;line-height:1.3;font-weight:650}
 body.blue-lab .comparison-grid .viewer-subtitle {font-size:8px;letter-spacing:.7px;padding-left:20px;color:#6b85ad;line-height:1.3}
 body.blue-lab .comparison-grid .viewer-actions {position:static;max-width:none;align-self:flex-start;padding-left:20px;min-height:17px;gap:3px;flex-wrap:nowrap}
 body.blue-lab .comparison-grid .viewer-actions .expand-button {position:absolute;right:8px;top:10px;width:24px;height:25px;color:#5b7eaf}
-body.blue-lab .comparison-grid .viewer-actions #referenceSettings {position:absolute;right:8px;bottom:10px;height:23px}
+body.blue-lab .comparison-grid .viewer-actions #referenceSettings {position:absolute;right:34px;top:10px;bottom:auto;width:24px;height:25px}
 body.blue-lab .comparison-grid .status-badge {max-width:190px;font-size:10px;padding:3px 6px;line-height:1.35;border-radius:4px;white-space:normal}
 body.blue-lab .status-badge.neutral {color:#526b90;background:#f0f4fa;border-color:#dde5f0}
 body.blue-lab .status-badge.passed {color:#206c54;background:#edf8f3;border-color:#c8e9db}
@@ -94,6 +96,12 @@ body.blue-lab .status-badge.failed {color:#af2935;background:#fff0f0;border-colo
 body.blue-lab .status-badge.pending {color:#8d5c12;background:#fff7e8;border-color:#f0dfbd}
 body.blue-lab .comparison-grid .model-stage,body.blue-lab .comparison-grid .reference-stage {background:#fff;height:clamp(340px,calc(100vh - 365px),420px);min-height:340px;max-height:420px;aspect-ratio:auto}
 body.blue-lab .comparison-grid .stage-empty,body.blue-lab .comparison-grid .reference-empty {padding:18px;color:#667fa6}
+body.blue-lab .stage-empty.is-failed {background:#fff8f8}
+body.blue-lab .stage-empty.is-failed .empty-orbit {color:#d46b75}
+body.blue-lab .stage-empty.is-failed h3 {color:#a52a36}
+body.blue-lab .retained-preview-btn {margin-top:12px;font-size:10px;padding:6px 10px}
+body.blue-lab .retained-input-banner {position:absolute;top:40px;left:12px;right:12px;z-index:4;padding:5px 8px;border:1px solid #f0b6bc;border-radius:5px;background:#fff0f1ee;color:#a52a36;font-size:10px;font-weight:600;text-align:center}
+body.blue-lab .retained-input-banner:hover {background:#ffe3e6}
 body.blue-lab .reference-empty {background-image:radial-gradient(#d8e5fa .7px,transparent .7px);background-size:16px 16px}
 body.blue-lab .reference-empty:before {border-color:#cdddf6}
 body.blue-lab .comparison-grid .stage-empty h3,body.blue-lab .comparison-grid .reference-empty h3 {font-size:13px;color:#3d659c;line-height:1.6}
@@ -128,7 +136,8 @@ body.blue-lab .finding {display:block;padding:15px;border-color:#dae5f4;border-r
 body.blue-lab .finding-label {color:#5d7ca9;font-size:10px}
 body.blue-lab .finding-number {color:#3e6fba;border-color:#cfdff7;background:#f5f9ff}
 body.blue-lab .finding h3 {color:#254d86;font-size:13px;margin:10px 0 6px}
-body.blue-lab .finding p {color:#5e769b;font-size:11px;line-height:1.85}
+body.blue-lab .finding p {color:#5e769b;font-size:11px;line-height:1.85;display:block;overflow:visible;-webkit-line-clamp:unset}
+body.blue-lab[data-series="comparison"] .findings-grid {grid-template-columns:repeat(3,minmax(0,1fr))}
 body.blue-lab .finding.warn {border-top:2px solid #d6a44a}
 body.blue-lab .finding.warn h3 {color:#8e5e16}
 body.blue-lab .page-footer {color:#6f87ab;border-color:var(--line);margin-top:28px}
@@ -149,6 +158,22 @@ body.blue-lab .pdf-controls input {color:#2d5691;border-color:#d3e0f4}
 body.blue-lab .pdf-preview {background:#edf3fc;border-color:#d5e3f5}
 body.blue-lab .crop-selection {border-color:var(--brand);background:#215be426;box-shadow:0 0 0 9999px #17376730}
 body.blue-lab .crop-selection span {background:var(--brand)}
+body.blue-lab .tier-filters {display:flex;align-items:center;gap:4px;margin:0 0 10px;padding:4px 6px;background:#f5f8fd;border:1px solid #dfe8f6;border-radius:7px;flex-wrap:wrap}
+body.blue-lab .tier-filter-label {font-size:10px;font-weight:600;color:#627da4;margin-right:2px}
+body.blue-lab .tier-filters button {flex:1 1 auto;padding:3px 6px;border-radius:5px;border:1px solid transparent;background:transparent;color:#4a668d;font-size:10.5px;font-weight:600;cursor:pointer;line-height:1.35;white-space:nowrap}
+body.blue-lab .tier-filters button em {font-style:normal;opacity:.75;font-size:9.5px}
+body.blue-lab .tier-filters button:hover {background:#e9f1fc}
+body.blue-lab .tier-filters button.active {background:#fff;border-color:#c3d7f7;color:#1b4ea8;box-shadow:0 1px 2px #17366912}
+body.blue-lab .tier-filters button.tier-low.active {color:#1c6b52;background:#eaf7f2;border-color:#bfe4d5}
+body.blue-lab .tier-filters button.tier-medium.active {color:#8a5610;background:#fff6e6;border-color:#f0d7ab}
+body.blue-lab .tier-filters button.tier-high.active {color:#a82835;background:#fff0f1;border-color:#f3c4c9}
+body.blue-lab .case-link-trailing {display:inline-flex;align-items:center;gap:5px;flex-shrink:0}
+body.blue-lab .tier-pill {display:inline-flex;align-items:center;justify-content:center;min-width:18px;padding:1px 5px;border-radius:4px;font-size:9.5px;font-weight:700;line-height:1.35}
+body.blue-lab .tier-pill.tier-low,body.blue-lab .difficulty-tag.tier-low {color:#1c6b52;background:#eaf7f2;border:1px solid #bfe4d5}
+body.blue-lab .tier-pill.tier-medium,body.blue-lab .difficulty-tag.tier-medium {color:#8a5610;background:#fff6e6;border:1px solid #f0d7ab}
+body.blue-lab .tier-pill.tier-high,body.blue-lab .difficulty-tag.tier-high {color:#a82835;background:#fff0f1;border:1px solid #f3c4c9}
+body.blue-lab .case-title-tags {display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex-shrink:0}
+body.blue-lab .difficulty-tag {display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:650;white-space:nowrap}
 body.blue-lab .danger-text,body.blue-lab .model-file-status.failed {color:#b63341}
 body.blue-lab .toast {background:#173d79}
 body.blue-lab .case-link-dialog {width:min(640px,92vw);padding:24px;border:1px solid #d7e4f5;border-radius:10px}
@@ -156,5 +181,21 @@ body.blue-lab .case-link-dialog h2 {font-size:18px}
 body.blue-lab .case-link-dialog p {font-size:13px;color:#536b8d}
 body.blue-lab .case-link-dialog input {width:100%;padding:11px;border:1px solid #d7e4f5;border-radius:5px;background:#f7faff;color:#244d8e;font-size:13px}
 body.blue-lab :is(button,a,input,select,[tabindex]):focus-visible {outline-color:#87aaff}
-@media(max-width:1100px){body.blue-lab .main{padding-inline:18px}body.blue-lab .comparison-grid{grid-template-columns:repeat(4,minmax(240px,1fr))}body.blue-lab .view-controls{margin-left:auto}}
-@media(max-width:720px){body.blue-lab .topbar{padding-inline:16px}body.blue-lab .sidebar{width:264px}body.blue-lab .main{margin-left:0;padding:83px 16px 24px}body.blue-lab .case-title-line h1{font-size:24px}body.blue-lab .variant-select{min-width:0;width:100%;flex-basis:100%}body.blue-lab .variant-select select{width:100%;min-width:0}body.blue-lab .control-label{display:none}body.blue-lab .view-controls{flex-wrap:wrap;justify-content:flex-start;width:100%}body.blue-lab .comparison-grid{grid-template-columns:repeat(4,minmax(280px,84vw));margin-inline:0;padding-inline:0}body.blue-lab .comparison-grid .model-stage,body.blue-lab .comparison-grid .reference-stage{height:360px;min-height:340px}body.blue-lab .comparison-grid .viewer-card.is-expanded{inset:2vh 3vw}body.blue-lab .comparison-grid .viewer-card.is-expanded .model-stage,body.blue-lab .comparison-grid .viewer-card.is-expanded .reference-stage{height:auto;min-height:0}}
+body.blue-lab .bench-verdict-banner {margin:0 0 14px;padding:12px 14px;background:#fff;border:1px solid #cbdcf8;border-radius:10px;box-shadow:0 4px 14px #1736690a}
+body.blue-lab .bench-verdict-head {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+body.blue-lab .bench-verdict-eyebrow {display:block;font-size:10px;font-weight:750;letter-spacing:.9px;color:#215be4;margin-bottom:3px}
+body.blue-lab .bench-verdict-head strong {display:block;font-size:13.5px;line-height:1.45;color:#142b51}
+body.blue-lab .bench-verdict-cta {display:inline-flex;align-items:center;padding:7px 12px;border-radius:6px;text-decoration:none;color:#fff;white-space:nowrap;font-weight:650}
+body.blue-lab .bench-verdict-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+body.blue-lab .bench-verdict-item {padding:9px 11px;border-radius:8px;border:1px solid #dfe8f6;border-left-width:4px;background:#f8fbff}
+body.blue-lab .bench-verdict-item.is-engine {border-left-color:#16805c;background:#f5fbf8}
+body.blue-lab .bench-verdict-item.is-step {border-left-color:#c27813;background:#fffaf0}
+body.blue-lab .bench-verdict-item.is-llm {border-left-color:#215be4;background:#f5f8ff}
+body.blue-lab .bench-verdict-item .bvi-title {font-size:11px;font-weight:700;color:#4a6388;margin-bottom:3px}
+body.blue-lab .bench-verdict-item .bvi-stat {font-size:12.5px;font-weight:700;color:#142b51;margin-bottom:4px;line-height:1.4}
+body.blue-lab .bench-verdict-item .bvi-stat b {color:#1648a8}
+body.blue-lab .bench-verdict-item.is-engine .bvi-stat b {color:#11694b}
+body.blue-lab .bench-verdict-item.is-step .bvi-stat b {color:#9d5c08}
+body.blue-lab .bench-verdict-item p {margin:0;font-size:11.5px;line-height:1.55;color:#4f688d}
+@media(max-width:1100px){body.blue-lab .main{padding-inline:18px}body.blue-lab .comparison-grid{grid-template-columns:repeat(4,minmax(240px,1fr))}body.blue-lab .view-controls{margin-left:auto}body.blue-lab .bench-verdict-grid{grid-template-columns:1fr}}
+@media(max-width:720px){body.blue-lab .topbar{padding-inline:12px;gap:10px}body.blue-lab .sidebar{width:264px}body.blue-lab .main{margin-left:0;padding:83px 14px 24px}body.blue-lab .case-title-line h1{font-size:24px}body.blue-lab .variant-select{min-width:0;width:100%;flex-basis:100%}body.blue-lab .variant-select select{width:100%;min-width:0}body.blue-lab .control-label{display:none}body.blue-lab .view-controls{flex-wrap:wrap;justify-content:flex-start;width:100%}body.blue-lab .comparison-grid{grid-template-columns:1fr;overflow-x:visible;margin-inline:0;padding-inline:0}body.blue-lab .comparison-grid .model-stage,body.blue-lab .comparison-grid .reference-stage{height:340px;min-height:300px}body.blue-lab .comparison-grid .viewer-card.is-expanded{inset:2vh 3vw}body.blue-lab .comparison-grid .viewer-card.is-expanded .model-stage,body.blue-lab .comparison-grid .viewer-card.is-expanded .reference-stage{height:auto;min-height:0}body.blue-lab .repo-link{padding:6px 8px;font-size:10px}}

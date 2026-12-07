@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "title": "FilletBench 案例难度三级划分（低 / 中 / 高）",
+  "rubric": {
+    "dimensions": [
+      "几何与拓扑复杂度：正交解析常规共边 vs 悬崖越界/孔台缺口跨越/薄片缝合 vs 异凸性 Y 汇合/自交窄带/双环面侵入交缝/高阶非对称或 G2 曲面",
+      "协议与操作耦合度：单次原生定半径边圆角 vs 前处理缝合或规则封口分区布尔组合 vs 顺序耦合、底层拓扑过滤、二次交缝光顺、非圆弧截面控制及无公共边面面滚球裁剪",
+      "双内核实测区分度：双核常规稳定成形（低） vs 越界/公差敏感与组合构造（中） vs 高阶内核机制边界与强区分挑战（高）"
+    ],
+    "tiers": {
+      "low": {
+        "label": "低",
+        "full_label": "低 · 基础级",
+        "description": "几何拓扑规整、单次原生边圆角或基础缝合即可在双内核稳定成形，用于检验选边定位、常规角部汇合与基础方向判断。"
+      },
+      "medium": {
+        "label": "中",
+        "full_label": "中 · 进阶级",
+        "description": "引入悬崖边越界、孔/凸台/缺口跨越、辅助平面/折面封口显式组合或薄片/多面片公差敏感性，对内核鲁棒性与多步操作提出进阶要求。"
+      },
+      "high": {
+        "label": "高",
+        "full_label": "高 · 挑战级",
+        "description": "涉及 Y 形异凸性补片、自交窄带修复、尖鼻碰撞与底层拓扑止口、重叠交缝二次光顺、斜向凸凹顺序倒圆，以及非对称偏距 / rho 圆锥曲线 / G2 softness / 分离面滚球裁剪等高阶内核难题。"
+      }
+    }
+  },
+  "counts": {
+    "low": 9,
+    "medium": 13,
+    "high": 12
+  },
+  "cases": {
+    "1": {"tier": "medium", "label": "中", "full_label": "中 · 进阶级", "reason": "半径大于台阶高度的悬崖边（cliff edge）单侧越界与后平台接触控制。"},
+    "2": {"tier": "medium", "label": "中", "full_label": "中 · 进阶级", "reason": "L 形长槽截面显式悬崖边越界终止与小半径对照。"},
+    "3": {"tier": "high", "label": "高", "full_label": "高 · 挑战级", "reason": "既有凹曲圆柱过渡面与异凸性双锐边交汇的 Y 形补片难题。"},
+    "4": {"tier": "high", "label": "高", "full_label": "高 · 挑战级", "reason": "横梁与端部 D 形立柱双 Y 过渡、光滑分割缝识别及无缝整圆柱拓扑。"},
+    "5": {"tier": "high", "label": "高", "full_label": "高 · 挑战级", "reason": "短底座 D 形立柱圆柱脚相交处的 Y 形终端补片与曲面曲线公差瓶颈。"},
+    "6": {"tier": "low", "label": "低", "full_label": "低 · 基础级", "reason": "正交长方体三凸棱顶点汇合基础几何，双核常规球角稳定成形（退距语义单列对照）。"},
+    "7": {"tier": "medium", "label": "中", "full_label": "中 · 进阶级", "reason": "大半径圆角跨越双圆孔与凸台特征的拓扑吞吐与保留问题。"},
+    "8": {"tier": "medium", "label": "中", "full_label": "中 · 进阶级", "reason": "零厚度折板大半径圆角穿越矩形缺口的临界半径扫描（R12–R18）与自由边保形。"},
+    "9": {"tier": "medium", "label": "中", "full_label": "中 · 进阶级", "reason": "单侧/双侧收窄立柱混合面交汇尖接棱与顶点过渡挑战。"},
+    "10": {"tier": "low", "label": "低", "full_label": "低 · 基础级", "reason": "底座矩形立柱正交凸凹棱汇合，双核常规圆角稳定通过。"},
+    "11": {"tier": "high", "label": "高", "full_label": "高 · 挑战级", "reason": "90° 凸肩紧邻外凸窄过渡带的大半径圆角自交产生与修复（修正版实体）。"},
+    "12": {"tier": "medium", "label": "中", "full_label": "中 · 进阶级", "reason": "全高紧角与内部紧角槽体的高曲率自限制边圆角。"},
+    "13": {"tier": "low", "label": "低", "full_label": "低 · 基础级", "reason": "标准立方体三边共顶点基础边圆角，双核全半径稳定通过。"},
+    "14": {"tier": "low", "label": "低", "full_label": "低 · 基础级", "reason": "直角支架基础内角/侧棱圆角输入，双核全参数稳定通过。"},
+    "15": {"tier": "low", "label": "低", "full_label": "低 · 基础级", "reason": "底板相邻解析双圆柱凸台根部圆角，常规半径双核稳定成形。"},
+    "16": {"tier": "medium", "label": "中", "full_label": "中 · 进阶级", "reason": "三正交棱各自独立止口距离的显式分区裁剪组合构造。"},
+    "17": {"tier": "medium", "label": "中", "full_label": "中 · 进阶级", "reason": "利用本体既有槽端平面（x=29）截断封口的显式分区组合构造。"},
+    "18": {"tier": "medium", "label": "中", "full_label": "中 · 进阶级", "reason": "外部斜平面与多折面片体（sheet）截断封口的两套显式布尔组合。"},
+    "19": {"tier": "medium", "label": "中", "full_label": "中 · 进阶级", "reason": "跨越三处槽口的支撑面圆角与有限边/面止口裁剪组合构造。"},
+    "20": {"tier": "high", "label": "高", "full_label": "高 · 挑战级", "reason": "凹弧前缘与拔模斜壁连续切向链及局部桥接补片组合，检验切向链稳定性。"},
+    "21": {"tier": "high", "label": "高", "full_label": "高 · 挑战级", "reason": "四分之一圆柱尖鼻自由传播碰撞与底层拓扑关联止口裁剪（unders）。"},
+    "22": {"tier": "medium", "label": "中", "full_label": "中 · 进阶级", "reason": "不等宽零厚度薄片相交共边圆角及跨格式 STEP 导出公差敏感性。"},
+    "23": {"tier": "high", "label": "高", "full_label": "高 · 挑战级", "reason": "相邻双凸台根部圆角环面相互侵入重叠及中线交缝二次小半径光顺倒圆。"},
+    "24": {"tier": "high", "label": "高", "full_label": "高 · 挑战级", "reason": "三角平台斜向凸棱与凹根会聚顶点的双步顺序倒圆难题。"},
+    "25": {"tier": "medium", "label": "中", "full_label": "中 · 进阶级", "reason": "四底层支撑面关联的三分区方块跨区大半径传播。"},
+    "26": {"tier": "low", "label": "低", "full_label": "低 · 基础级", "reason": "双分区方块基础单边圆角输入，控制参数双核均可直接构建。"},
+    "27": {"tier": "low", "label": "低", "full_label": "低 · 基础级", "reason": "正交两支撑面（含带孔底板）基础缝合边圆角，双核整体稳定通过。"},
+    "28": {"tier": "low", "label": "低", "full_label": "低 · 基础级", "reason": "十字正交穿越墙面四象限方向选择与缝合圆角，双核全部通过。"},
+    "30": {"tier": "low", "label": "低", "full_label": "低 · 基础级", "reason": "单排及多排正交墙面组分片缝合圆角，双核 6 工况全部通过。"},
+    "31": {"tier": "medium", "label": "中", "full_label": "中 · 进阶级", "reason": "平面与自由曲面混合多面片实体圆角及 STEP 往返公差检验。"},
+    "33": {"tier": "high", "label": "高", "full_label": "高 · 挑战级", "reason": "两独立接触偏距反向线性渐变的非对称有理二次曲面构造。"},
+    "34": {"tier": "high", "label": "高", "full_label": "高 · 挑战级", "reason": "固定接触线下的 absolute / relative rho 有理圆锥曲线截面形状控制。"},
+    "35": {"tier": "high", "label": "高", "full_label": "高 · 挑战级", "reason": "固定 d=13mm 接触宽度下的 G2 曲率连续（9 阶 Bezier）与多档 softness 控制。"},
+    "36": {"tier": "high", "label": "高", "full_label": "高 · 挑战级", "reason": "无公共边的分离不等宽墙面滚球面面圆角（SmApiFilletFaces）与四种裁剪策略。"}
+  }
+}

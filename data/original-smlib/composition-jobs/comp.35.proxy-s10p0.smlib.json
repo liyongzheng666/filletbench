@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "job_id": "comp.35.proxy-s10p0.smlib",
+  "role": "original_explicit_composition",
+  "number": 35,
+  "variant_id": "proxy-s10p0",
+  "component_index": 1,
+  "radius_mm": null,
+  "source_brep": "data/original-occ/fixtures/c0125ac4b2d51a01f56a1db3f70cbbee230b8c7c15db5e763a3c4ebbe4552bee.brep",
+  "source_sha256": "c0125ac4b2d51a01f56a1db3f70cbbee230b8c7c15db5e763a3c4ebbe4552bee",
+  "source_fixture_json": "data/fixtures/35.json",
+  "source_fixture_sha256": "b8b07e27507beae6ba16ce4db9a8bf4e342c59ea48df9ebace6456133672602e",
+  "original_case_file_sha256": "b0240ea721b615927f9657c73bfb5cdc6ff92a8dbe8f6f8491b7336ba36bbb98",
+  "method": "explicit_smlib_composition"
+}

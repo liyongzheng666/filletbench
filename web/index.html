@@ -9,29 +9,56 @@
   <title>FilletBench · 几何圆角测评</title>
   <link rel="icon" href="assets/favicon.svg?v=0.5.1" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="blue-lab.css?v=0.5.2">
+  <link rel="stylesheet" href="blue-lab.css?v=0.6.1">
   <script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js"}}</script>
 </head>
 <body class="blue-lab">
   <header class="topbar">
     <a class="brand" href="#" aria-label="FilletBench 首页"><span class="brand-symbol">f<span>↗</span></span><span>Fillet<span class="brand-light">Bench</span><small>REPRODUCIBLE GEOMETRY BENCHMARK</small></span></a>
     <div class="top-context"><span class="context-dot"></span>内核参考记录<span class="context-divider">/</span><span id="collectionContext">基准案例</span></div>
-    <nav class="top-actions" aria-label="实验与代码"><a href="experiments/astra-20261123/index.html" class="repo-link">Astra 圆角编辑实验</a><a href="https://github.com/liyongzheng666/filletbench" target="_blank" rel="noopener" class="repo-link">GitHub <span aria-hidden="true">↗</span></a></nav>
+    <nav class="top-actions" aria-label="实验与代码"><a id="evalLink" href="experiments/dual-kernel-eval/index.html" class="repo-link">Agent 双内核实测</a><a href="https://github.com/liyongzheng666/filletbench" target="_blank" rel="noopener" class="repo-link">GitHub <span aria-hidden="true">↗</span></a></nav>
   </header>
   <aside class="sidebar">
     <div class="sidebar-heading"><div><span class="eyebrow">BENCHMARK CASES</span><h2><strong id="caseCatalogLabel">基准案例</strong> <span id="caseCount">—</span></h2></div><button id="mobileClose" class="icon-button mobile-only" aria-label="收起目录">×</button></div>
-    <label class="search"><span aria-hidden="true">⌕</span><input id="caseSearch" type="search" placeholder="搜索编号、形状或问题" autocomplete="off" aria-label="搜索案例"><kbd>/</kbd></label>
-    <div class="filters" role="group" aria-label="筛选案例"><button data-filter="all" class="active">全部</button><button data-filter="attention">待解决</button><button data-filter="mesh">已生成</button></div>
+    <label class="search"><span aria-hidden="true">⌕</span><input id="caseSearch" type="search" placeholder="搜索编号、形状或特征" autocomplete="off" aria-label="搜索案例"><kbd>/</kbd></label>
+    <div class="filters" role="group" aria-label="筛选案例"><button data-filter="all" class="active">全部</button><button data-filter="dual">双核有解</button><button data-filter="failed">存在失败</button><button data-filter="composition">显式组合</button></div>
+    <div class="tier-filters" role="group" aria-label="按难度等级筛选"><span class="tier-filter-label">难度</span><button data-tier="all" class="active">全部</button><button data-tier="low" class="tier-low">低 <em data-tier-count="low">9</em></button><button data-tier="medium" class="tier-medium">中 <em data-tier-count="medium">13</em></button><button data-tier="high" class="tier-high">高 <em data-tier-count="high">12</em></button></div>
     <div id="caseList" class="case-list" aria-live="polite"><p class="list-message">正在读取案例…</p></div>
-    <div class="sidebar-bottom"><span class="tiny-dot"></span><span>保留原始案例编号<br><small>29 已删除 · 32 仅说明</small></span><button id="aboutButton" class="text-button">关于 ↗</button></div>
+    <div class="sidebar-bottom"><span class="tiny-dot"></span><span>保留原始案例编号<br><small>29 / 32 非模型项已移除</small></span><div class="sidebar-bottom-actions"><button id="toggleSeriesButton" class="text-button">历史实验</button><button id="aboutButton" class="text-button">关于 ↗</button></div></div>
   </aside>
   <main id="main" class="main">
     <div id="bootError" class="boot-error" hidden></div>
     <button id="returnToBenchmark" class="outline-button history-return" hidden>返回基准案例</button>
+    <section id="benchVerdictBanner" class="bench-verdict-banner" aria-label="全量实测核心结论">
+      <div class="bench-verdict-head">
+        <div>
+          <span class="bench-verdict-eyebrow">34 例 · 135 工况 · 270 槽位 · LOW / MEDIUM / HIGH 全量实测结论</span>
+          <strong>各自原生格式下 OCC 整体更强（76.7% vs SMLib 64.0%）；STEP 往返精度失配另拉低 OCC 26 例；LLM 盲测选边 203/203 打平，构造规划 Antigravity 更强</strong>
+        </div>
+        <a class="primary-button bench-verdict-cta" href="experiments/dual-kernel-eval/index.html">查看 270 槽位完整对照 ↗</a>
+      </div>
+      <div class="bench-verdict-grid">
+        <div class="bench-verdict-item is-engine">
+          <div class="bvi-title">建模引擎 · 各自原生格式（同口径）</div>
+          <div class="bvi-stat">OCC <code>.brep</code> <b>79/103 (76.7%)</b> &gt; SMLib <code>.smb</code> <b>64/100 (64.0%)</b></div>
+          <p>低难度 31/32 vs 30/32；中难度 25/38 ≈ 26/38；高难度 <b>OCC 23/33 (69.7%)</b> 远胜 SMLib <b>8/30 (26.7%)</b>。</p>
+        </div>
+        <div class="bench-verdict-item is-step">
+          <div class="bvi-title">重要提醒 · STEP 导入导出精度损失</div>
+          <div class="bvi-stat">OCC 含 STEP 账面 <b>53/103 (51.5%)</b> · <b>26 例</b>仅 STEP 往返掉分</div>
+          <p>这 26 例在 OCC 原生构型、6 项 BOP 检查与 <code>.brep</code> 回读下均 <b>100% 通过</b>；<code>.brep→STEP→.brep</code> 丢失 p-curve 精度导致误折损，SMLib 仅检自身无损 <code>.smb</code>。</p>
+        </div>
+        <div class="bench-verdict-item is-llm">
+          <div class="bvi-title">LLM 大模型 · High 推理 blind 盲测</div>
+          <div class="bvi-stat">选边/模式 <b>203/203 (100%)</b> 打平 · 方案 <b>Antigravity</b> 更强</div>
+          <p>Antigravity (High) 与 Codex (High) 在 203 个执行槽位零差异全中；在 65 项纯规划题上 Antigravity 有 63/65 给出目标内核显式建造流程与量化验收，优于 Codex 极简提纲。</p>
+        </div>
+      </div>
+    </section>
     <p id="collectionDescription" class="collection-description">原始编号、测试参数与基础模型，逐项对照实际 OCC 处理记录。</p>
     <section class="case-heading">
       <div class="case-breadcrumb"><button id="mobileMenu" class="icon-button mobile-only" aria-label="展开案例目录">☰</button><span>BENCHMARK</span><span class="slash">/</span><span id="caseKicker">CASE —</span><div class="case-stepper"><button id="previousCase" class="icon-button" aria-label="上一个案例">←</button><button id="nextCase" class="icon-button" aria-label="下一个案例">→</button></div></div>
-      <div class="case-title-line"><div><h1 id="caseTitle">圆角基准案例</h1><p id="caseQuestion" class="case-question">查看校准输入、目标几何及 OCC 和 SMLib 的内核执行记录。</p></div><span id="familyTag" class="family-tag" hidden></span></div>
+      <div class="case-title-line"><div><h1 id="caseTitle">圆角基准案例</h1><p id="caseQuestion" class="case-question">查看校准输入、目标几何及 OCC 和 SMLib 的内核执行记录。</p></div><div class="case-title-tags"><span id="difficultyTag" class="difficulty-tag" hidden></span><span id="familyTag" class="family-tag" hidden></span></div></div>
     </section>
     <section class="variant-toolbar" aria-label="参数与视图">
       <div class="variant-select"><span id="variantControlLabel" class="control-label">测试参数</span><select id="variantSelect" aria-label="选择测试参数与协议"></select><span id="variantMeta" class="parameter-badge" hidden></span></div>
@@ -75,9 +102,10 @@
   <div id="expandBackdrop" class="expand-backdrop" hidden></div>
   <dialog id="referenceDialog" class="reference-dialog"><div class="dialog-heading"><div><span class="eyebrow">YOUR FILE, YOUR BROWSER</span><h2>本地参考设置</h2></div><button id="closeReferenceDialog" class="icon-button" aria-label="关闭">×</button></div><p class="dialog-intro">选择 PDF 物理页；拖动预览可框选图形区域。参考文件与映射仅保存在当前浏览器。</p><div id="referenceFileInfo" class="file-info"></div><div id="pdfControls" class="pdf-controls" hidden><button id="pdfPrevious" class="outline-button" aria-label="上一页">←</button><label>第 <input id="pdfPageNumber" type="number" min="1" value="1"> 页 <span id="pdfPageCount"></span></label><button id="pdfNext" class="outline-button" aria-label="下一页">→</button><button id="suggestedCrop" class="text-button">使用建议区域</button><button id="resetCrop" class="text-button">显示完整页</button></div><div id="pdfPreview" class="pdf-preview" hidden><canvas id="pdfPreviewCanvas"></canvas><div id="cropSelection" class="crop-selection" hidden><span>选取区域</span></div></div><p id="referenceMatch" class="reference-match"></p><div class="dialog-actions"><button id="forgetReference" class="text-button danger-text">清除本地文件</button><div><button id="replaceReference" class="outline-button">更换文件</button><button id="applyReference" class="primary-button">应用到当前案例</button></div></div></dialog>
   <dialog id="detailDialog" class="detail-dialog"><div class="dialog-heading"><div><span class="eyebrow">THE EVIDENCE</span><h2 id="detailTitle">判据与复现</h2></div><button id="closeDetailDialog" class="icon-button" aria-label="关闭">×</button></div><div class="detail-tabs" role="tablist"><button class="active" data-tab="evidence" role="tab">判据与结果</button><button data-tab="reproduce" role="tab">复现命令</button><button data-tab="raw" role="tab">原始数据</button></div><div id="detailContent" class="detail-content"></div></dialog>
-  <dialog id="aboutDialog" class="about-dialog"><div class="dialog-heading"><div><span class="eyebrow">FILLETBENCH</span><h2>关于圆角基准案例</h2></div><button id="closeAboutDialog" class="icon-button" aria-label="关闭">×</button></div><p>默认“基准案例”逐项保留测试参数、基础模型、原选边 / 选面、实际 OCC 处理记录及对应的 SMLib 证据。第四栏只显示本变体记录的 SMLib 实际产物；未匹配输入、选边、半径与方法时明确标注，缺少结果时保持空栏。缝合、裁剪、延伸后的操作输入单列，不能替换原基础。历史实验记录保留独立协议与普通控制，可通过原有链接溯源。</p><p>原生构建、显式组合、历史快照与本次复跑分别标注。普通边圆角通过不代表原图的高级语义通过；终止方式、连续性、自交及参考外观需分别验收。</p><p>原始 PDF 和参考截图不随公开仓库分发。你可以在本地载入自己的文件；页面没有上传接口，PDF 渲染和裁切都在浏览器内完成。</p><p class="about-small">原始编号为 01–28、30、31、33–36，共 34 组。29 已删除；32 为说明项，不列为测试案例。依赖随站点提供，无需访问第三方 CDN。</p><a class="primary-button" href="https://github.com/liyongzheng666/filletbench" target="_blank" rel="noopener">查看开源仓库 ↗</a></dialog>
+  <dialog id="aboutDialog" class="about-dialog"><div class="dialog-heading"><div><span class="eyebrow">FILLETBENCH</span><h2>关于圆角基准案例</h2></div><button id="closeAboutDialog" class="icon-button" aria-label="关闭">×</button></div><p>默认“基准案例”逐项保留测试参数、基础模型、原选边 / 选面、实际 OCC 处理记录及对应的 SMLib 证据。第四栏只显示本变体记录的 SMLib 实际产物；未匹配输入、选边、半径与方法时明确标注，缺少结果时保持空栏。缝合、裁剪、延伸后的操作输入单列，不能替换原基础。历史实验记录保留独立协议与普通控制，可通过原有链接溯源。</p><p>原生构建、显式组合、历史快照与本次复跑分别标注。普通边圆角通过不代表原图的高级语义通过；终止方式、连续性、自交及参考外观需分别验收。</p><p>原始 PDF 和参考截图不随公开仓库分发。你可以在本地载入自己的文件；页面没有上传接口，PDF 渲染和裁切都在浏览器内完成。</p><p class="about-small">原始编号为 01–28、30、31、33–36，共 34 组。29 与 32 非三维几何算例项已移除。依赖随站点提供，无需访问第三方 CDN。</p><a class="primary-button" href="https://github.com/liyongzheng666/filletbench" target="_blank" rel="noopener">查看开源仓库 ↗</a></dialog>
   <div id="toast" class="toast" role="status" hidden></div>
   <dialog id="caseLinkDialog" class="case-link-dialog"><div class="dialog-heading"><h2>当前案例定位链接</h2><button id="closeCaseLinkDialog" class="icon-button" aria-label="关闭定位链接">×</button></div><p>复制此链接可让他人打开相同的案例与工况。</p><input id="caseShareLink" aria-label="当前案例定位链接" readonly></dialog>
-  <script type="module" src="app.js?v=0.5.2"></script>
+  <script defer src="experiments/dual-kernel-eval/task-figures.js?v=0.5.7"></script>
+  <script type="module" src="app.js?v=0.5.8"></script>
 </body>
 </html>

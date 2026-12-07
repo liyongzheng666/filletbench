@@ -1,14 +1,14 @@
 import * as THREE from 'three';
 import { OrbitControls } from './vendor/three/OrbitControls.js';
 import * as pdfjsLib from './vendor/pdfjs/pdf.min.mjs';
-import { COLLECTIONS, isOriginal, casePath, baseMesh, operationMesh, inputRelation, historicalResult, failedResult, originalMethod, originalResultLabel, originalDisplay, smlibResult, smlibResultLabel, smlibPairingLabel } from './original.js?v=0.5.1';
+import { COLLECTIONS, isOriginal, casePath, baseMesh, operationMesh, inputRelation, historicalResult, failedResult, originalMethod, originalResultLabel, originalDisplay, smlibResult, smlibResultLabel, smlibPairingLabel } from './original.js?v=0.5.6';
 import { faceLocalMesh } from './mesh.js';
 import { LAST_VIEW_KEY, initialView, rememberView, shareViewerURL } from './navigation.js?v=0.5.2';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = new URL('./vendor/pdfjs/pdf.worker.min.mjs', import.meta.url).href;
 const $ = (selector, parent = document) => parent.querySelector(selector);
 const $$ = (selector, parent = document) => [...parent.querySelectorAll(selector)];
-const state = { series: 'original', collections: new Map(), collectionToken: 0, routeToken: 0, inputStage: 'base', catalog: null, cases: new Map(), currentCase: null, variant: null, filter: 'all', query: '', token: 0, selectionToken: 0, viewers: {}, syncing: false, pdf: null, pdfMeta: null, imageUrl: null, mapping: readStorage('filletbench-reference-maps', {}), previewPage: 1, previewCrop: null, previewToken: 0, detailTab: 'evidence', detailEngine: null, expanded: null, refView: { scale: 1, x: 0, y: 0 } };
+const state = { series: 'original', collections: new Map(), collectionToken: 0, routeToken: 0, inputStage: 'base', showRetainedInput: false, catalog: null, cases: new Map(), currentCase: null, variant: null, filter: 'all', tier: 'all', query: '', token: 0, selectionToken: 0, viewers: {}, syncing: false, pdf: null, pdfMeta: null, imageUrl: null, mapping: readStorage('filletbench-reference-maps', {}), previewPage: 1, previewCrop: null, previewToken: 0, detailTab: 'evidence', detailEngine: null, expanded: null, refView: { scale: 1, x: 0, y: 0 } };
 const meshCache = new Map();
 // Stable DOM slots: input, OCC output, SMLib output. Data uses the actual engine names.
 const modelSlots = ['occt', 'smlib', 'smlibFourth'];
@@ -125,6 +125,10 @@ async function selectCollection(series, number = getCaseNumber(state.currentCase
     state.catalog = collection.catalog; state.cases = collection.cases;
     const explanationCount = isOriginal(state) ? state.catalog.cases.filter((item) => item.has_model === false || getCaseNumber(item) === '32').length : 0;
     $('#caseCount').textContent = explanationCount ? `${state.catalog.cases.length - explanationCount} + ${explanationCount} 说明` : state.catalog.cases.length;
+    for (const key of ['low', 'medium', 'high']) {
+      const node = $(`[data-tier-count="${key}"]`);
+      if (node) node.textContent = state.catalog.cases.filter((item) => item.difficulty === key).length;
+    }
     renderList();
     const first = state.catalog.cases.find((item) => getCaseNumber(item) === String(number).padStart(2, '0')) || state.catalog.cases[0];
     await selectCase(first, requestedVariant);
@@ -145,9 +149,10 @@ function renderCollectionUI() {
   document.body.dataset.series = state.series;
   $('#collectionContext').textContent = original ? '基准案例' : '历史实验';
   $('#caseCatalogLabel').textContent = original ? '基准案例' : '历史实验';
+  if ($('#toggleSeriesButton')) $('#toggleSeriesButton').textContent = original ? '历史实验' : '基准案例';
   $('#collectionDescription').hidden = original;
   $('#returnToBenchmark').hidden = original;
-  $('#collectionDescription').textContent = original ? '34 组原始编号 · 测试参数 / 基础输入 · 缝合、裁剪、延伸后的操作输入单列。32 为说明项。' : '历史普通控制与独立协议记录。其输入和参数可能与当前基准案例不同，请按各自证据核对。';
+  $('#collectionDescription').textContent = original ? '34 组原始编号 · 测试参数 / 基础输入 · 缝合、裁剪、延伸后的操作输入单列。' : '历史普通控制与独立协议记录。其输入和参数可能与当前基准案例不同，请按各自证据核对。';
   $('#variantControlLabel').textContent = original ? '测试参数' : '测试参数';
   $('#beforeControl').hidden = original; $('#beforeDivider').hidden = original;
   $('#originalPipeline').hidden = !original;
@@ -159,10 +164,39 @@ function renderCollectionUI() {
   $('#referenceEmpty p').textContent = '载入你拥有的 PDF 或图片\n并排核对基础模型、OCC 与 SMLib 实际产物';
   $('#validationFootnote').textContent = original ? '历史记录未复跑；几何、特殊语义和参考外观分别验收。' : '“已生成”仅代表有输出；几何、特殊语义和参考外观需分别验收。';
 }
+function hasCandidateOutput(variant, key) {
+  const rec = variant?.[key];
+  if (!rec || !rec.mesh || rec.unchanged_input === true) return false;
+  return statusInfo(rec).tone !== 'failed';
+}
+function isFailedEngine(variant, key) {
+  const rec = variant?.[key];
+  if (!rec) return false;
+  return statusInfo(rec).tone === 'failed' || rec.unchanged_input === true;
+}
+function updateEvalLink() {
+  const link = $('#evalLink');
+  if (!link) return;
+  const num = Number(getCaseNumber(state.currentCase));
+  if (!num || num === 32 || state.currentCase?.has_model === false) {
+    link.href = 'experiments/dual-kernel-eval/index.html';
+    return;
+  }
+  const vid = state.series === 'original' && state.variant?.id ? '/' + encodeURIComponent(state.variant.id) : '';
+  link.href = `experiments/dual-kernel-eval/index.html#${num}${vid}`;
+}
 function caseTone(item) {
+  if (item.has_model === false || getCaseNumber(item) === '32') return 'pending';
   const data = state.cases.get(item.id);
-  if (!data) return '';
-  const statuses = (data.variants || []).flatMap((variant) => (isOriginal(state) ? ['occt'] : ['occt', 'smlib']).map((key) => statusInfo(variant[key])));
+  if (!data || !data.variants?.length) return 'pending';
+  const def = data.variants.find((v) => v.id === data.default_variant) || data.variants[0];
+  if (isOriginal(state)) {
+    if (isFailedEngine(def, 'occt')) return 'failed';
+    if (hasCandidateOutput(def, 'occt') && hasCandidateOutput(def, 'smlib')) return 'passed';
+    if (hasCandidateOutput(def, 'occt')) return 'passed';
+    return 'pending';
+  }
+  const statuses = (data.variants || []).flatMap((variant) => ['occt', 'smlib'].map((key) => statusInfo(variant[key])));
   if (statuses.some((status) => status.tone === 'failed')) return 'failed';
   if (statuses.some((status) => status.tone === 'passed')) return 'passed';
   return 'pending';
@@ -171,23 +205,33 @@ function renderList() {
   if (!state.catalog) return;
   const container = $('#caseList');
   const items = state.catalog.cases.filter((item) => {
-    const haystack = `${getCaseNumber(item)} ${item.id} ${item.title} ${item.question} ${item.family}`.toLowerCase();
+    const haystack = `${getCaseNumber(item)} ${item.id} ${item.title} ${item.question} ${item.family} ${item.difficulty_label || ''} ${item.difficulty_full_label || ''}`.toLowerCase();
     if (state.query && (/^\d{1,2}$/.test(state.query) ? getCaseNumber(item) !== state.query.padStart(2, '0') : !haystack.includes(state.query.toLowerCase()))) return false;
     const data = state.cases.get(item.id);
-    if (state.filter === 'mesh') return data?.variants?.some((variant) => (isOriginal(state) ? ['occt'] : ['occt', 'smlib']).some((key) => Boolean(variant[key]?.mesh)));
-    if (state.filter === 'attention') return !data || data.variants?.some((variant) => (isOriginal(state) ? ['occt'] : ['occt', 'smlib']).some((key) => statusInfo(variant[key]).tone !== 'passed'));
+    const tier = item.difficulty || data?.difficulty;
+    if (state.tier !== 'all' && tier !== state.tier) return false;
+    if (state.filter === 'dual') return Boolean(data?.variants?.some((variant) => hasCandidateOutput(variant, 'occt') && hasCandidateOutput(variant, 'smlib')));
+    if (state.filter === 'failed') return Boolean(data?.variants?.some((variant) => isFailedEngine(variant, 'occt') || isFailedEngine(variant, 'smlib')));
+    if (state.filter === 'composition') return Boolean(data?.variants?.some((variant) => /compos/.test(String(variant.method || variant.occt?.method || variant.smlib?.method || '')) || data?.faceface_protocol));
     return true;
   });
   container.replaceChildren();
   for (const item of items) {
     const button = newNode('button', 'case-link' + (state.currentCase?.id === item.id ? ' active' : ''));
-    button.dataset.case = item.id; button.title = `${getCaseNumber(item)} · ${item.title}`; button.setAttribute('aria-label', button.title);
+    button.dataset.case = item.id; button.title = `${getCaseNumber(item)} · ${item.title}${item.difficulty_full_label ? `（${item.difficulty_full_label}）` : ''}`; button.setAttribute('aria-label', button.title);
     button.setAttribute('aria-current', state.currentCase?.id === item.id ? 'page' : 'false');
     button.append(newNode('span', 'case-number', getCaseNumber(item)));
     const content = newNode('span', 'case-link-content');
     const explanation = item.has_model === false || getCaseNumber(item) === '32';
     content.append(newNode('span', 'case-link-title', item.title || `案例 ${getCaseNumber(item)}`), newNode('span', 'case-link-subtitle', explanation ? '说明项 · 无独立模型' : `${item.variant_count || '—'} 个工况 · 查看证据`));
-    button.append(content, newNode('span', 'case-list-dot ' + caseTone(item)));
+    const trailing = newNode('span', 'case-link-trailing');
+    if (item.difficulty && item.difficulty_label) {
+      const pill = newNode('span', `tier-pill tier-${item.difficulty}`, item.difficulty_label);
+      if (item.difficulty_reason) pill.title = `${item.difficulty_full_label || item.difficulty_label}：${item.difficulty_reason}`;
+      trailing.append(pill);
+    }
+    trailing.append(newNode('span', 'case-list-dot ' + caseTone(item)));
+    button.append(content, trailing);
     button.addEventListener('click', () => selectCase(item));
     container.append(button);
   }
@@ -207,14 +251,28 @@ async function selectCase(item, requestedVariant) {
     $('#caseKicker').textContent = `CASE ${getCaseNumber(data)}`;
     $('#caseTitle').textContent = data.title || item.title;
     $('#caseQuestion').textContent = data.question || item.question || '对照输入与实际内核输出，检查目标圆角能否可靠构建。';
+    const tier = data.difficulty || item.difficulty;
+    const tierFull = data.difficulty_full_label || item.difficulty_full_label || data.difficulty_label || item.difficulty_label;
+    const tierReason = data.difficulty_reason || item.difficulty_reason || '';
+    const diffTag = $('#difficultyTag');
+    if (diffTag) {
+      diffTag.textContent = tierFull ? `难度：${tierFull}` : '';
+      diffTag.className = tier ? `difficulty-tag tier-${tier}` : 'difficulty-tag';
+      diffTag.title = tierReason;
+      diffTag.hidden = !tierFull;
+    }
     $('#familyTag').textContent = (data.family || item.family) ? `系列 ${(data.family || item.family).toUpperCase()}` : '';
     $('#familyTag').hidden = isOriginal(state) || !$('#familyTag').textContent;
     document.title = `${getCaseNumber(data)} ${data.title || item.title} · FilletBench`;
     $('#variantSelect').replaceChildren();
     $('#variantSelect').disabled = !variants.length;
     $('#openDetails').disabled = !variants.length;
+    $('#syncToggle').disabled = !variants.length;
+    $('#resetView').disabled = !variants.length;
+    $$('.expand-button').forEach((button) => { button.disabled = !variants.length; });
     $$('.inspect-button').forEach((button) => { button.disabled = !variants.length; });
     $$('.input-stage-switch button').forEach((button) => { button.disabled = !variants.length; });
+    state.showRetainedInput = false;
     const groups = new Map();
     const multiPart = new Set(variants.map((variant) => variant.id.match(/part(\d+)/)?.[1]).filter(Boolean)).size > 1;
     for (const variant of variants) {
@@ -247,17 +305,20 @@ async function selectCase(item, requestedVariant) {
         $(`#${engine}Status`).textContent = explanation ? '说明项' : '未提供'; $(`#${engine}Status`).className = 'status-badge neutral'; $(`#${engine}Caption`).textContent = explanation ? '原文说明 · 不计入 34 组模型' : '尚无记录';
       }
       renderReference();
+      updateEvalLink();
     }
   } catch (error) { toast(`无法读取案例：${error.message}`); }
 }
 async function selectVariant(variant) {
   if ($('#detailDialog').open) $('#detailDialog').close();
   state.variant = variant;
+  state.showRetainedInput = false;
   const token = ++state.token;
   $('#variantSelect').value = variant.id;
   $('#variantMeta').hidden = variant.role?.startsWith('ordinary_') || variant.radius_mm === undefined || variant.radius_mm === null;
   $('#variantMeta').textContent = `R ${text(variant.radius_mm, '—')} mm`;
   rememberSelection(state.currentCase, variant);
+  updateEvalLink();
   renderNotice();
   renderFindings();
   renderReference();
@@ -270,16 +331,25 @@ function renderNotice() {
   if ($('#comparisonLegend')) $('#comparisonLegend').textContent = state.currentCase.faceface_protocol ? '红色：实际圆角片 · 灰线：原墙边界辅助 · 绿色：实际接触轨 · 蓝色：实际端部边界 · 共同比例' : '洋红：实际选边 · 棕色虚线：理论辅助位置 · 橙色：选面 · 共同比例';
   const parts = [];
   if (state.currentCase.source_quality_warning) parts.push(text(state.currentCase.source_quality_warning));
-  if (isOriginal(state) && (state.currentCase.revision || state.currentCase.input_correction || state.currentCase.faceface_protocol)) {
-    notice.textContent = 'ⓘ  ' + parts.join('  '); notice.hidden = false; return;
-  }
   if (isOriginal(state)) {
     const relation = inputRelation(variant);
-    parts.push(variant.operation_relation_note || (relation === 'derived' ? '原基础与实际操作输入不同：中栏默认保留原基础，可单独查看缝合 / 裁剪 / 延伸后的输入。' : relation === 'part_selection' ? '中栏默认保留原基础总模型，实际操作输入单独显示本次选取的部件。' : relation === 'same_as_base' ? '本次直接使用基础模型几何；着色与网格记录可不同。' : relation === 'recorded_combination_input' ? '操作输入为组合流程入口；内部分割与 Boolean 步骤另见处理记录。' : '原基础与实际操作输入单列保留；具体部件与预处理步骤以操作记录为准。'));
-    const scope = variant.scope_note || variant.input_construction_note || variant.input_note || state.currentCase.scope_note;
-    if (scope) parts.push(text(scope));
-    parts.push(historicalResult(variant) ? '历史处理记录 · 本次未复跑。' : '已记录本次复跑证据。');
-    notice.textContent = 'ⓘ  ' + parts.join('  '); notice.hidden = false; return;
+    const relationText = variant.operation_relation_note || (relation === 'derived' ? '原基础与实际操作输入不同：中栏默认保留原基础，可单独查看缝合 / 裁剪 / 延伸后的输入。' : relation === 'part_selection' ? '中栏默认保留原基础总模型，实际操作输入单独显示本次选取的部件。' : relation === 'same_as_base' ? '本次直接使用基础模型几何；着色与网格记录可不同。' : relation === 'recorded_combination_input' ? '操作输入为组合流程入口；内部分割与 Boolean 步骤另见处理记录。' : '原基础与实际操作输入单列保留；具体部件与预处理步骤以操作记录为准。');
+    if (relationText && !parts.some((p) => p.includes(relationText))) parts.push(relationText);
+    if (!state.currentCase.revision && !state.currentCase.faceface_protocol) {
+      const scope = variant.scope_note || variant.input_construction_note || variant.input_note || state.currentCase.scope_note;
+      if (scope) parts.push(text(scope));
+      parts.push(historicalResult(variant) ? '历史处理记录 · 本次未复跑。' : '已记录本次复跑证据。');
+    }
+    notice.replaceChildren(document.createTextNode('ⓘ  ' + parts.join('  ')));
+    if (state.currentCase.faceface_protocol) {
+      const reportLink = newNode('a', 'notice-link', '查看四裁剪端曲线量测报告 ↗');
+      reportLink.href = 'data/case36-faceface/report.html';
+      reportLink.target = '_blank';
+      reportLink.rel = 'noopener';
+      notice.append(document.createTextNode('  '), reportLink);
+    }
+    notice.hidden = false;
+    return;
   }
   if (variant.pairing === 'same_source_geometry_and_request_different_representations') {
     parts.push('同源几何与目标参数 · OCCT：原解析 BREP · SMLib：有限 NURBS / 共享拓扑。');
@@ -382,12 +452,24 @@ async function renderModels(token) {
   const variant = state.variant;
   const before = $('#beforeToggle').checked;
   const original = isOriginal(state);
-  const descriptors = original ? originalDisplay(variant, state.inputStage) : [
+  const descriptors = original ? originalDisplay(variant, state.inputStage, state.showRetainedInput) : [
     { engine: 'occt', source: variant.input_mesh || variant.occt?.before_mesh || variant.smlib?.before_mesh, targets: variant.targets, faces: variant.selected_faces || [], label: '本实验基础输入 · 目标边', reason: '本实验未提供基础输入网格。' },
     ...['occt', 'smlib'].map((engine) => {
       const result = engine === 'smlib' ? smlibResult(variant) : variant[engine];
-      const source = before ? result?.before_mesh : result?.mesh;
-      return { engine: resultSlots[engine], source, targets: before ? variant.targets : [], faces: [], label: before ? `${engine.toUpperCase()} 实际建模前输入` : engine === 'smlib' ? smlibResultLabel(variant) : 'OCC 实际输出', reason: before ? '未提供此内核实际使用的建模前网格。' : result?.reason || result?.summary || '尚未提供此内核的实际输出。' };
+      const unchanged = !before && Boolean(result?.mesh && result?.unchanged_input === true);
+      const source = before ? result?.before_mesh : (unchanged ? (state.showRetainedInput ? result.mesh : null) : result?.mesh);
+      return {
+        engine: resultSlots[engine],
+        source,
+        targets: before ? variant.targets : [],
+        faces: [],
+        label: before ? `${engine.toUpperCase()} 实际建模前输入` : engine === 'smlib' ? smlibResultLabel(variant) : 'OCC 实际输出',
+        reason: before ? '未提供此内核实际使用的建模前网格。' : result?.reason || result?.summary || '尚未提供此内核的实际输出。',
+        failed: statusInfo(result).tone === 'failed',
+        retainedFallbackAvailable: unchanged,
+        isRetainedInputPreview: Boolean(unchanged && state.showRetainedInput),
+        emptyTitle: unchanged ? `${engine.toUpperCase()} 调用失败 · 输入未改变` : undefined,
+      };
     }),
   ];
   const tasks = descriptors.map(async (entry) => {
@@ -410,11 +492,19 @@ async function renderModels(token) {
     const stage = $(`#${entry.engine}Stage`);
     $('.stage-busy', stage).hidden = true;
     const empty = $('.stage-empty', stage);
+    $('.retained-input-banner', stage)?.remove();
+    $('.retained-preview-btn', empty)?.remove();
     if (!validMesh(entry.mesh)) {
       state.viewers[entry.engine]?.clear();
       empty.hidden = false;
-      $('h3', empty).textContent = entry.engine === 'smlibFourth' ? '尚无对应 SMLib 实际产物' : entry.engine === 'occt' ? '本阶段输入未提供' : before && !original ? '建模前数据未提供' : '没有可展示的实际结果';
+      empty.classList.toggle('is-failed', Boolean(entry.failed));
+      $('h3', empty).textContent = entry.emptyTitle || (entry.engine === 'smlibFourth' ? '尚无对应 SMLib 实际产物' : entry.engine === 'occt' ? '本阶段输入未提供' : before && !original ? '建模前数据未提供' : '没有可展示的实际结果');
       $('p', empty).textContent = text(entry.reason, '暂无数据');
+      if (entry.retainedFallbackAvailable) {
+        const btn = newNode('button', 'outline-button retained-preview-btn', '对照查看保留的原输入');
+        btn.addEventListener('click', () => { state.showRetainedInput = true; renderModels(++state.token); });
+        empty.append(btn);
+      }
       $('.model-view-label', stage).hidden = true;
       $('.model-hint', stage).hidden = true;
       continue;
@@ -423,6 +513,12 @@ async function renderModels(token) {
       const viewer = state.viewers[entry.engine] ||= new MeshViewer(stage, entry.engine);
       viewer.setMesh(entry.mesh, bounds, entry.targets, entry.faces, original ? variant.camera || state.currentCase.camera : null);
       empty.hidden = true;
+      empty.classList.remove('is-failed');
+      if (entry.isRetainedInputPreview) {
+        const banner = newNode('button', 'retained-input-banner', '⚠ 未生成新圆角 · 当前展示未改变的原输入（点击隐藏）');
+        banner.addEventListener('click', () => { state.showRetainedInput = false; renderModels(++state.token); });
+        stage.append(banner);
+      }
       $('.model-view-label', stage).hidden = false;
       const auxiliary = entry.targets?.some((target) => target.target_kind === 'auxiliary_guide');
       const witnessCount = entry.targets?.filter((target) => target.target_kind === 'result_witness').length || 0;
@@ -493,7 +589,8 @@ class MeshViewer {
       const partId = mesh.part_ids?.[index] ?? mesh.metadata?.face_parts?.[faceId];
       const sourceColor = faceColor || partColors?.[partId];
       const color = new THREE.Color();
-      if (Array.isArray(sourceColor)) color.setRGB(...sourceColor.map((value) => value > 1 ? value / 255 : value)); else color.set(sourceColor || 0xa8c6ef);
+      const defaultHex = this.engine === 'occt' ? 0xe8bd4a : 0xa8c6ef;
+      if (Array.isArray(sourceColor)) color.setRGB(...sourceColor.map((value) => value > 1 ? value / 255 : value)); else color.set(sourceColor || defaultHex);
       for (let vertex = 0; vertex < 3; vertex++) colors.push(color.r, color.g, color.b);
     }
     coloredGeometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
@@ -635,6 +732,45 @@ async function importReference(file) {
   } catch (error) { toast(`无法载入参考：${error.message}`); }
   finally { $('#referenceBusy').hidden = true; $('#referenceFile').value = ''; }
 }
+function drawTaskSchematic(canvas, diagram) {
+  canvas.width = 800;
+  canvas.height = 520;
+  const ctx = canvas.getContext('2d');
+  ctx.save();
+  ctx.scale(2, 2);
+  const line = (points) => {
+    ctx.beginPath();
+    ctx.moveTo(points[0], points[1]);
+    for (let i = 2; i < points.length; i += 2) ctx.lineTo(points[i], points[i + 1]);
+  };
+  ctx.fillStyle = '#f5f8fc';
+  ctx.fillRect(0, 0, 400, 260);
+  const colors = ['#b0cdec', '#94b6dc', '#c1d8f2', '#9fc1e7'];
+  for (const [face, ...triangle] of diagram.faces || []) {
+    line(triangle);
+    ctx.closePath();
+    ctx.fillStyle = colors[face] || colors[0];
+    ctx.fill();
+  }
+  ctx.strokeStyle = '#4a6581';
+  ctx.lineWidth = 0.85;
+  for (const edge of diagram.edges || []) { line(edge); ctx.stroke(); }
+  ctx.strokeStyle = '#d12c46';
+  ctx.lineWidth = 2.8;
+  for (const target of diagram.targets || []) { line(target); ctx.stroke(); }
+  ctx.restore();
+}
+function lookupTaskSchematic() {
+  const figures = window.FilletBenchTaskFigures?.figures;
+  if (!figures || !state.currentCase) return null;
+  const num = Number(getCaseNumber(state.currentCase));
+  if (!num || num === 32) return null;
+  const vid = state.variant?.id;
+  if (vid && figures[`${num}/${vid}`]) return figures[`${num}/${vid}`];
+  const prefix = `${num}/`;
+  const key = Object.keys(figures).find((k) => k.startsWith(prefix));
+  return key ? figures[key] : null;
+}
 let referenceRenderToken = 0;
 async function renderReference() {
   if (!state.currentCase) return;
@@ -644,13 +780,16 @@ async function renderReference() {
   try { image = await dbAction('get', 'image:' + state.currentCase.id); } catch { /* Reference import remains optional. */ }
   if (token !== referenceRenderToken) return;
   const showImage = image && (mapping.source === 'image' || !state.pdf);
+  const schematic = (!showImage && !state.pdf) ? lookupTaskSchematic() : null;
+  const hasVisual = Boolean(showImage || state.pdf || schematic);
   resetReferenceView();
-  $('#referenceZoomControls').hidden = !(showImage || state.pdf);
-  $('#referenceEmpty').hidden = Boolean(showImage || state.pdf);
-  $('#referenceImageWrap').hidden = !(showImage || state.pdf);
-  $('#referenceBadge').hidden = !(showImage || state.pdf);
-  $('#changeReference').hidden = !(showImage || state.pdf);
-  $('#referenceSettings').disabled = !(showImage || state.pdf);
+  $('#referenceZoomControls').hidden = !hasVisual;
+  $('#referenceEmpty').hidden = hasVisual;
+  $('#referenceImageWrap').hidden = !hasVisual;
+  $('#referenceBadge').hidden = !hasVisual;
+  $('#changeReference').hidden = !hasVisual;
+  $('#changeReference').textContent = (showImage || state.pdf) ? '更换 / 调整' : '＋ 载入原 PDF / 图片';
+  $('#referenceSettings').disabled = !hasVisual;
   if (state.imageUrl) { URL.revokeObjectURL(state.imageUrl); state.imageUrl = null; }
   if (showImage) {
     $('#referenceCanvas').hidden = true; $('#referenceImage').hidden = false;
@@ -660,6 +799,12 @@ async function renderReference() {
     return;
   }
   $('#referenceImage').hidden = true; $('#referenceCanvas').hidden = false;
+  if (schematic) {
+    drawTaskSchematic($('#referenceCanvas'), schematic);
+    $('#referenceCaption').textContent = '未载入私有 PDF · 当前显示合规 CAD 目标示意';
+    $('#referenceBadge').textContent = '公开 CAD 任务示意';
+    return;
+  }
   if (!state.pdf) { $('#referenceCaption').textContent = '原始图像不包含在公开仓库中'; return; }
   $('#referenceBusy').hidden = false;
   try {
@@ -783,9 +928,17 @@ function renderDetails() {
     container.append(dl);
     if (!state.detailEngine || state.detailEngine === 'input') {
       if (isOriginal(state)) {
+        const targetCount = Array.isArray(variant.targets) ? variant.targets.length : 0;
+        const faceCount = Array.isArray(variant.selected_faces) ? variant.selected_faces.length : 0;
+        const targetSummary = [targetCount ? `${targetCount} 条目标边` : '', faceCount ? `${faceCount} 个选面` : ''].filter(Boolean).join(' · ') || '未记录独立目标';
         const original = newNode('dl');
-        for (const [label, value] of [['集合', COLLECTIONS.original.label], ['测试参数', variant.parameters], ['基础模型', baseMesh(variant)], ['实际操作输入', operationMesh(variant)], ['操作输入说明', variant.operation_note || variant.operation_input?.note], ['原选边 / 选面', { targets: variant.targets, selected_faces: variant.selected_faces }], ['历史处理状态', variant.historical_status], ['视觉验收状态', variant.human_status || state.currentCase.human_status], ['用户确认 / 备注', variant.human_note || state.currentCase.human_note], ['本次 OCC 证据', historicalResult(variant) ? '历史记录，本次未复跑' : '本次运行记录'], ['对应范围', variant.scope_note]]) original.append(newNode('dt', '', label), newNode('dd', '', text(value)));
+        for (const [label, value] of [['集合', COLLECTIONS.original.label], ['测试参数', originalParameterText(variant)], ['基础模型', baseMesh(variant)], ['实际操作输入', operationMesh(variant)], ['操作输入说明', variant.operation_note || variant.operation_input?.note], ['原选边 / 选面', targetSummary], ['历史处理状态', variant.historical_status], ['视觉验收状态', variant.human_status || state.currentCase.human_status], ['用户确认 / 备注', variant.human_note || state.currentCase.human_note], ['本次 OCC 证据', historicalResult(variant) ? '历史记录，本次未复跑' : '本次运行记录'], ['对应范围', variant.scope_note]]) original.append(newNode('dt', '', label), newNode('dd', '', text(value)));
         container.append(original);
+        if (targetCount || faceCount) {
+          const disclosure = newNode('details', 'processing-record');
+          disclosure.append(newNode('summary', '', '展开原选边 / 选面采样坐标 JSON'), newNode('pre', '', JSON.stringify({ targets: variant.targets, selected_faces: variant.selected_faces }, null, 2)));
+          container.append(disclosure);
+        }
         addModelDownloads(container, 'input');
         for (const [label, source] of [['打开原基础网格', baseMesh(variant)], ['打开实际操作输入网格', operationMesh(variant)]]) { const paragraph = newNode('p'); addDetailLink(paragraph, label, source); container.append(paragraph); }
       } else {
@@ -811,7 +964,10 @@ function renderDetails() {
       section.append(newNode('p', '', text(result.reason || result.summary, '暂无完整验证说明。')));
       const dl = newNode('dl');
       for (const [label, value] of [['内核版本', result.version], ['构建方法', result.method_label || result.method], ['输入表示', result.input_representation || result.representation], ['网格', result.mesh ? '有实际网格产物；验收状态另列' : '未提供实际产物'], ['结果类别', result.outcome], ['证据来源', result.evidence_kind], ...(engine === 'smlib' ? [['对应状态', `${smlibPairingLabel(variant)} (${text(result.pairing_status)})`], ['SMLib 输入网格', result.before_mesh]] : [])]) dl.append(newNode('dt', '', label), newNode('dd', '', text(value)));
-      for (const [key, value] of Object.entries(result.metrics || {})) dl.append(newNode('dt', '', key), newNode('dd', '', text(value)));
+      for (const [key, value] of Object.entries(result.metrics || {})) {
+        if (key === 'null' || key === 'None' || key === '') continue;
+        dl.append(newNode('dt', '', key), newNode('dd', '', text(value)));
+      }
       section.append(dl);
       addModelDownloads(section, engine);
       if (result.criteria || result.validation || result.checks) section.append(newNode('pre', '', JSON.stringify(result.criteria || result.validation || result.checks, null, 2)));
@@ -842,10 +998,12 @@ function wireUI() {
   updateComparisonNavigation();
   $('.brand').addEventListener('click', (event) => { event.preventDefault(); const home = state.catalog?.cases[0]; if (home) selectCase(home); });
   $('#returnToBenchmark').addEventListener('click', () => selectCollection('original', getCaseNumber(state.currentCase)));
+  $('#toggleSeriesButton')?.addEventListener('click', () => selectCollection(isOriginal(state) ? 'comparison' : 'original', getCaseNumber(state.currentCase)));
   $$('.input-stage-switch button').forEach((button) => button.addEventListener('click', () => { if (!state.variant) return; state.inputStage = button.dataset.inputStage; renderOriginalMetadata(); renderModels(++state.token); }));
   $('#variantSelect').addEventListener('change', (event) => { const variant = state.currentCase?.variants?.find((item) => item.id === event.target.value); if (variant) selectVariant(variant); });
   $('#caseSearch').addEventListener('input', (event) => { state.query = event.target.value.trim(); renderList(); });
   $$('.filters button').forEach((button) => button.addEventListener('click', () => { state.filter = button.dataset.filter; $$('.filters button').forEach((node) => node.classList.toggle('active', node === button)); renderList(); }));
+  $$('.tier-filters button').forEach((button) => button.addEventListener('click', () => { state.tier = button.dataset.tier; $$('.tier-filters button').forEach((node) => node.classList.toggle('active', node === button)); renderList(); }));
   $('#previousCase').addEventListener('click', () => stepCase(-1)); $('#nextCase').addEventListener('click', () => stepCase(1));
   $('#mobileMenu').addEventListener('click', () => $('.sidebar').classList.toggle('is-open')); $('#mobileClose').addEventListener('click', () => $('.sidebar').classList.remove('is-open'));
   $('#beforeToggle').addEventListener('change', () => { if (state.variant) renderModels(++state.token); });

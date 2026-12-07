@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="CAD Agent 双内核圆角实测：逐工况查看智能体动作、OCC 与 SMLib 内核产物、同约束补跑与文件读回。">
+  <title>FilletBench｜CAD Agent 双内核实测</title>
+  <link rel="stylesheet" href="reader.css?v=0.6.2">
+  <script defer src="snapshot.js?v=0.5.7"></script>
+  <script defer src="viewer.js"></script>
+  <script defer src="followups/case17-r8/record.js?v=0.5.7"></script>
+  <script defer src="followups/case05-r5/record.js?v=0.5.7"></script>
+  <script defer src="followups/smlib-parity/record.js?v=0.5.7"></script>
+  <script defer src="followups/h2h-eval/record.js?v=0.6.1"></script>
+  <script defer src="difficulty-tiers.js?v=0.5.8"></script>
+  <script defer src="task-figures.js?v=0.5.7"></script>
+  <script defer src="plan-reviews.js?v=0.5.7"></script>
+  <script defer src="task-reference.js?v=0.5.7"></script>
+  <script defer src="reader.js?v=0.6.1"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="mobileMenu" class="mobile-menu" type="button" aria-label="打开案例列表">☰</button>
+      <a class="brand" href="../../index.html">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>FilletBench</span>
+      </a>
+      <span class="context-label">智能体与双内核评测 / CAD Agent 双内核实测</span>
+    </div>
+    <div class="topbar-right">
+      <a id="benchmarkLink" class="repo-link nav-pill" href="../../index.html">← 基准案例（同题对照）</a>
+      <a class="repo-link" href="https://github.com/liyongzheng666/filletbench" target="_blank" rel="noreferrer">GitHub ↗</a>
+    </div>
+  </header>
+
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="search-wrap">
+        <input id="caseSearch" type="search" placeholder="搜索案例或工况 (/)" autocomplete="off">
+        <button id="mobileClose" class="mobile-close" type="button" aria-label="关闭案例列表">×</button>
+      </div>
+      <div class="filter-bar" role="group" aria-label="工况筛选">
+        <button type="button" class="filter-btn is-active" data-filter="all">全部</button>
+        <button type="button" class="filter-btn" data-filter="wrong_target">选错边</button>
+        <button type="button" class="filter-btn" data-filter="diff">双核有差异</button>
+        <button type="button" class="filter-btn" data-filter="plan_only">仅文字方案</button>
+        <button type="button" class="filter-btn filter-wide" data-filter="smlib_parity">SMLib 同约束补跑 (55)</button>
+      </div>
+      <div class="tier-bar" role="group" aria-label="难度等级筛选">
+        <span class="tier-bar-label">难度</span>
+        <button type="button" class="tier-btn is-active" data-tier="all">全部</button>
+        <button type="button" class="tier-btn" data-tier="low">低 (9)</button>
+        <button type="button" class="tier-btn" data-tier="medium">中 (13)</button>
+        <button type="button" class="tier-btn" data-tier="high">高 (12)</button>
+      </div>
+    </div>
+    <nav class="case-list" id="caseList" aria-label="实验案例列表"></nav>
+    <div class="sidebar-bottom">
+      <div class="sidebar-stats" id="sidebarStats">34 案例 · 135 工况 · 270 条记录</div>
+      <div class="sidebar-shortcuts">
+        <a href="#17/cap-r8" id="sidebarCap17">17 · R8 封口补测</a>
+        <a href="#5/part01-r5" id="sidebarCase05">05 · R5 STEP 诊断</a>
+      </div>
+    </div>
+  </aside>
+
+  <main class="workspace">
+    <section class="exp-hero">
+      <div class="exp-hero-head">
+        <div>
+          <h1>CAD Agent 双内核圆角实测</h1>
+          <p class="lead">同一 CAD Agent 分别为 OCC 与 SMLib 两条路径提交建模动作：读取标注图、工况说明与几何边表，由执行器调用对应几何内核并记录选边、几何检查与文件读回；首轮未接通的 55 项 SMLib 同约束原生与显式组合工况亦已全部实测并入。</p>
+        </div>
+        <div class="quick-links">
+          <a href="#17/cap-r8" id="cap17-shortcut" class="quick-pill">补测：第 17 项 R8 封口</a>
+          <a href="#5/part01-r5" id="case05-shortcut" class="quick-pill">专项：第 05 项 R5 STEP 读回</a>
+        </div>
+      </div>
+
+      <div class="kpi-strip" aria-label="首轮覆盖">
+        <div><b>34</b><span>案例</span></div>
+        <div><b>135</b><span>具名工况视图</span></div>
+        <div><b style="white-space:nowrap">9 / 13 / 12</b><span>低 · 中 · 高 难度分级</span></div>
+        <div><b>68</b><span>模型会话</span></div>
+        <div><b>270 <small>/ 270</small></b><span>已记录工况 × 内核</span></div>
+      </div>
+
+      <div class="fairness-note" role="note">
+        <strong>双核评测边界与同约束补跑说明：</strong>
+        <span>① <strong>往返与自检尺度不同</strong>——OCC 侧检验跨格式有损 <code>STEP</code> 导出读回及 <code>BOPAlgo</code> 六项深检（部分 BREP 已成型的工况因 STEP 默认读回公差收紧触发曲面曲线告警，现已明确标为“STEP 导出公差退化”），SMLib 侧检验自家原生无损 <code>.smb</code> 读回；② <strong>55 项 SMLib 同约束与显式组合补跑已全部并入</strong>——涵盖 25 项原生边圆角补跑（案例 04/19/20/24/27/28/30/35：18 项通过、2 项有候选读回未过、2 项返回 1001、3 项无缝柱面导入门未过）以及 30 项显式组合补跑（案例 16–21/23/33–35：25 项构建与 SMB 读回通过、1 项有候选读回未过、4 项返回 1001），可点左侧“SMLib 同约束补跑 (55)”筛选查看。</span>
+      </div>
+
+      <section id="h2hOverview" class="h2h-overview" hidden aria-label="双模型 High 推理盲测对比总览"></section>
+
+      <details class="scope-details">
+        <summary>首轮实际执行范围与双路径覆盖表（展开查看）</summary>
+        <div class="scope-body">
+          <p>每个案例在每条内核路径各开一个会话，同案例的多个工况一起提交一次。270 条记录中，177 条启动了原生几何操作，4 条执行了 OCC 显式构造，87 条只提交了文字方案（均附静态规则复核），2 条只展示输入。一次操作可能包含多个底层调用。</p>
+          <p>以上统计来自 11 月 23 日首轮。135 个视图中有同参数的不同展示。第 36 项考查模型选择裁剪模式的能力，由固定工具完成几何构造。选边匹配、几何检查和文件读回分别记录，完整功能验收仍待完成。</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>路径</th><th>原生边圆角</th><th>原生面面圆角</th><th>显式构造</th><th>文字方案</th><th>仅输入</th></tr>
+              </thead>
+              <tbody>
+                <tr><th>OCC</th><td>99</td><td>0</td><td>4</td><td>31</td><td>1</td></tr>
+                <tr><th>SMLib</th><td>74</td><td>4</td><td>0</td><td>56</td><td>1</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>两条路径均执行原生边圆角的 74 个工况中，55 个两边均选中校准目标，15 个两边均选错，4 个只有一边选对。另有 4 个面面工况采用不同构造路线，25 个只有 OCC 执行，31 个两边均只交方案，1 个两边均只展示输入。原编号 29 无独立几何，32 是说明页。</p>
+        </div>
+      </details>
+    </section>
+
+    <section class="inspection" aria-labelledby="case-title">
+      <div class="inspect-bar">
+        <div class="inspect-title-wrap">
+          <h2 id="case-title">载入中…</h2>
+          <span class="tier-badge" id="case-tier-badge" hidden></span>
+          <span class="variant-counter" id="variantCounter"></span>
+        </div>
+        <div class="inspect-controls">
+          <label class="ctrl-select"><span>案例</span><select id="cases"></select></label>
+          <label class="ctrl-select"><span>工况</span><select id="variants"></select></label>
+          <div class="arrows">
+            <button type="button" id="previous">上一项</button>
+            <button type="button" id="next">下一项</button>
+          </div>
+          <label class="linked-toggle"><input type="checkbox" id="linked" checked> 联动三维视角</label>
+        </div>
+      </div>
+
+      <section id="h2hSection" class="h2h-section" hidden aria-labelledby="h2h-section-title"></section>
+      <section id="followup" hidden aria-labelledby="followup-title"></section>
+      <section id="case05-readback" hidden aria-labelledby="case05-readback-title"></section>
+      <h3 id="first-round-title" class="section-divider" hidden>首轮记录 · 2026-11-23（已校准几何门判定口径）</h3>
+      <div id="comparison"></div>
+      <noscript>请启用 JavaScript 查看逐项结果和三维网格。</noscript>
+    </section>
+
+    <details id="provenance">
+      <summary>数据来源与校验</summary>
+      <p>公开快照按案例号、工况与内核联合关联首轮的四份记录。清单提供覆盖范围，运行结果提供模型提交与调用状态，验证记录绑定目标与摘要，报告数据提供文件往返、局部量测和展示网格。以下为源文件 SHA-256，可与持有的原始记录核对。</p>
+      <dl id="hashes"></dl>
+      <p><a href="snapshot.js" download>下载公开逐项记录</a> · <a href="three-LICENSE.txt">Three.js 许可证</a></p>
+    </details>
+  </main>
+</body>
+</html>

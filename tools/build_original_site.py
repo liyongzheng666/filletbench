@@ -167,10 +167,11 @@ def main():
  original_manifest=ROOT.parent/'outputs/parasolid-preblend/manifest.json'
  meta={r['id']:r for r in read(original_manifest)['cases']} if original_manifest.exists() else {}
  for row in ip['cases']:
-  cp=path(row.get('path',row.get('data')));c=read(cp);n=c['number'];has=c.get('has_model',n!=32);base=mesh_brep(c.get('source_brep')) if has else None
+  cp=path(row.get('path',row.get('data')));c=read(cp);n=c['number'];has=c.get('has_model',n!=32)
+  if n==32 or not has:
+   (DEST/f'cases/{n:02d}.json').unlink(missing_ok=True);continue
+  base=mesh_brep(c.get('source_brep'))
   camera=meta.get(c['id'],{}).get('camera',[-45,25]);out={k:c.get(k) for k in ['number','id','title','has_model','source_sha256','human_status','human_note','reference','default_variant']};out.update(question='沿用原版基础几何、原选边／选面和原参数，分开核对实际操作输入与处理结果。',base_mesh=base,camera=camera,variants=[],source_case_sha256=digest(cp),base_creation={'method':'frozen_exact_BREP_input','parametric_reconstruction_executed':False},source_review_state_sha256=ip['source_review_state_sha256'])
-  if n==32:
-   out['reference']={'page':1356,'page_numbering':'one-based physical PDF page','suggested_crop':None,'local_only':True,'expected_pdf_sha256':'4f01858f600e10bb096e69e6f79ad04c383a3bc6d3db8ffc5ad4dca74d7f4460','scope':'explanation page only; no independent geometry'}
   previous_file=DEST/f'cases/{n:02d}.json';previous=read(previous_file) if previous_file.exists() else {};prior={v['id']:v for v in previous.get('variants',[])} if previous.get('source_case_sha256')==digest(cp) else {}
   for v in c['variants']:
    vid=v['id']
@@ -210,8 +211,14 @@ def main():
    if vid=='blade-input':record.update(status='input_only',label='仅基础模型／辅助输入',reason='原版保留的独立叶片输入，未请求圆角处理。',mesh=None,evidence_kind='input_only');pv['evidence_kind']='input_only'
    out['variants'].append(pv);counts[record['evidence_kind']]+=1;counts['status:'+record['status']]+=1
   if out['variants'] and out['default_variant'] not in [v['id'] for v in out['variants']]:out['default_variant']=out['variants'][0]['id']
-  write(DEST/f'cases/{n:02d}.json',out);cases.append({'number':n,'id':c['id'],'title':c['title'],'question':out['question'],'family':'原版人工核对','has_model':has,'data':f'data/original-occ/cases/{n:02d}.json','variant_count':len(out['variants']),'default_variant':out['default_variant']})
- catalog={'schema_version':1,'series':'original','title':'原版 OCC 人工核对系列','model_groups':34,'explanation_only':[32],'excluded':[29],'source_review_state_sha256':ip['source_review_state_sha256'],'cases':cases,'counts':{'cases':len(cases),'models':34,'variants':sum(c['variant_count'] for c in cases),**dict(counts)},'scope':'Frozen original base inputs; fresh processing is distinguished from historical snapshots. No parametric base regeneration or full source-feature acceptance is claimed.'}
+  tiers=read(ROOT/'data/difficulty-tiers.json')['cases'] if (ROOT/'data/difficulty-tiers.json').exists() else {}
+  tinfo=tiers.get(str(n),{})
+  if tinfo:
+   out.update(difficulty=tinfo['tier'],difficulty_label=tinfo['label'],difficulty_full_label=tinfo['full_label'],difficulty_reason=tinfo['reason'])
+  write(DEST/f'cases/{n:02d}.json',out);entry={'number':n,'id':c['id'],'title':c['title'],'question':out['question'],'family':'原版人工核对','has_model':has,'data':f'data/original-occ/cases/{n:02d}.json','variant_count':len(out['variants']),'default_variant':out['default_variant']}
+  if tinfo:entry.update(difficulty=tinfo['tier'],difficulty_label=tinfo['label'],difficulty_full_label=tinfo['full_label'],difficulty_reason=tinfo['reason'])
+  cases.append(entry)
+ catalog={'schema_version':1,'series':'original','title':'原版 OCC 人工核对系列','model_groups':34,'explanation_only':[],'excluded':[29,32],'source_review_state_sha256':ip['source_review_state_sha256'],'cases':cases,'counts':{'cases':len(cases),'models':34,'variants':sum(c['variant_count'] for c in cases),**dict(counts)},'scope':'Frozen original base inputs; fresh processing is distinguished from historical snapshots. No parametric base regeneration or full source-feature acceptance is claimed.'}
  write(DEST/'catalog.json',catalog);print(json.dumps(catalog['counts'],ensure_ascii=False))
  if (ROOT/'docs/original-smlib-pairing-audit.json').exists():
   import attach_original_smlib

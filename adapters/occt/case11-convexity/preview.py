@@ -1,4 +1,5 @@
 """Self-contained, local-only candidate review with actual mesh and section."""
+import argparse
 import base64
 import html
 import json
@@ -6,16 +7,16 @@ import math
 from pathlib import Path
 import sys
 
-from PIL import Image, ImageDraw
-from OCP.BRepAlgoAPI import BRepAlgoAPI_Section
-from OCP.TopAbs import TopAbs_EDGE
-from OCP.TopoDS import TopoDS
-from OCP.gp import gp_Pln, gp_Pnt, gp_Dir
 
-import build
+def parse_args():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("run_dir", nargs="?", type=Path, help="Run directory containing before.brep and report.json")
+    parser.add_argument("--output", dest="output_dir", type=Path, help="Alias for run_dir")
+    return parser.parse_args()
 
 
 def raster(mesh, camera, path, scale=None):
+    from PIL import Image, ImageDraw
     w,h=980,780
     dot=lambda a,b:sum(x*y for x,y in zip(a,b))
     projection=lambda p:[dot(p,camera['screen_right']),-dot(p,camera['screen_up']),dot(p,camera['toward_viewer'])]
@@ -68,6 +69,12 @@ def raster(mesh, camera, path, scale=None):
 
 
 def section(out):
+    from OCP.BRepAlgoAPI import BRepAlgoAPI_Section
+    from OCP.TopAbs import TopAbs_EDGE
+    from OCP.TopoDS import TopoDS
+    from OCP.gp import gp_Pln, gp_Pnt, gp_Dir
+    import build
+
     shape=build.g.read(out/'before.brep')
     op=BRepAlgoAPI_Section(shape,gp_Pln(gp_Pnt(0,-30,0),gp_Dir(0,1,0)),False);op.Build()
     lines=[build.g.edge_record(op.Shape(),TopoDS.Edge_s(e))['polyline'] for e in build.g.shapes(op.Shape(),TopAbs_EDGE)]
@@ -90,7 +97,11 @@ def section(out):
 
 
 def main():
-    out=(Path(sys.argv[1]) if len(sys.argv)>1 else build.REPO/'runs/case11-convexity/candidate-v6').resolve()
+    args = parse_args()
+    import build
+
+    selected = args.output_dir or args.run_dir or (build.REPO / 'runs/case11-convexity/candidate-v6')
+    out = selected.resolve()
     report=json.loads((out/'report.json').read_text())
     for rel,name in [('before.mesh.json','main.png'),('r1/result.mesh.json','r1.png'),('r3/result.mesh.json','r3.png'),('r6/result.mesh.json','r6-invalid.png')]:
         if (out/rel).exists():

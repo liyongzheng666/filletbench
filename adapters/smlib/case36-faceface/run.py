@@ -169,6 +169,11 @@ def evaluated_summary(directory, job, process, request, imports):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--requests", type=Path, default=REPO / "data/case36-faceface/smlib-requests.json")
+    parser.add_argument(
+        "--mode",
+        choices=["none", "minimal", "maximal", "bevel", "to_walls", "no", "short", "long"],
+        help="Optional single mode filter (SMLib enum mode or source_mode_candidate); default runs all four modes.",
+    )
     parser.add_argument("--output", type=Path, default=REPO / "runs/case36-faceface/smlib")
     parser.add_argument("--timeout", type=float, default=60)
     args = parser.parse_args()
@@ -210,7 +215,13 @@ def main():
     code = output / "code"; code.mkdir()
     for path in (HERE / "worker.cpp", HERE / "run.py", REPO / "tools/run_case36_smlib.py"):
         shutil.copyfile(path, code / path.name)
-    for job in request["variants"]:
+    variants = request["variants"]
+    if args.mode is not None:
+        variants = [j for j in variants if j["mode"] == args.mode or j.get("source_mode_candidate") == args.mode]
+        if not variants:
+            parser.error(f"No case36 SMLib variant matches --mode {args.mode}")
+        index["requested_mode_filter"] = args.mode
+    for job in variants:
         directory = output / (job["mode"] + "-base" + str(job["base_trim"]))
         directory.mkdir();shutil.copyfile(source, directory / "before.brep");write(directory / "job.json", dict(request, variant=job))
         process = child([str(binary), *[str(p) for p in native_paths], str(job["trim_enum"]), str(job["base_trim"]), str(directory)], directory, args.timeout, "native")

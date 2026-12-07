@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "job_id": "comp.23.notch-r2.smlib",
+  "role": "original_explicit_composition",
+  "number": 23,
+  "variant_id": "notch-r2",
+  "component_index": 1,
+  "radius_mm": 2.0,
+  "source_brep": "data/original-occ/fixtures/3f3ec1986be71db79acd9d751ea62a37f53e907e9bf4e53deea118f99db774b1.brep",
+  "source_sha256": "3f3ec1986be71db79acd9d751ea62a37f53e907e9bf4e53deea118f99db774b1",
+  "source_fixture_json": "data/fixtures/23.json",
+  "source_fixture_sha256": "6f9dd06166349b8208478584eb457403815fd262d440de22cb5d5f94d53f436d",
+  "original_case_file_sha256": "89f8a57f91c67937b0333d4c1ec96962de53188454c54e421f1524fea80b30dd",
+  "method": "explicit_smlib_composition"
+}

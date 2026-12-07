@@ -40,7 +40,11 @@ def main():
         if a.out:cmd+=['--output',str(a.out)]
         return subprocess.call(cmd,cwd=ROOT)
     if a.cmd=='serve':
-        handler=functools.partial(http.server.SimpleHTTPRequestHandler,directory=str(ROOT/'web'))
+        class NoCacheHandler(http.server.SimpleHTTPRequestHandler):
+            def end_headers(self):
+                self.send_header('Cache-Control', 'no-cache, no-store, must-revalidate')
+                super().end_headers()
+        handler=functools.partial(NoCacheHandler,directory=str(ROOT/'web'))
         print(f'Open http://127.0.0.1:{a.port}/',flush=True)
         http.server.ThreadingHTTPServer(('127.0.0.1',a.port),handler).serve_forever();return 0
     chosen=[j for j in jobs() if not a.case or j['number']==a.case]

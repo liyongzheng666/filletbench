@@ -1,8 +1,8 @@
 # FilletBench · 圆角观察与复现库
 
-[打开对比网站](https://liyongzheng666.github.io/filletbench/) · [评测方法](docs/methodology.md) · [贡献案例](CONTRIBUTING.md)
+[打开对比网站](https://liyongzheng666.github.io/filletbench/) · [评测方法](docs/methodology.md) · [难度分级说明](docs/difficulty-tiers.md) · [贡献案例](CONTRIBUTING.md)
 
-**语言模型实验。** 2026-11-23 的首轮只使用 **GPT-6.2-Astra（medium）**。每个案例开两个独立会话，由同一语言模型分别为 OCC 和 SMLib 路径提交操作或文字方案，执行器使用相应的 CAD 几何内核处理已经校准的输入。34 个案例包含 135 个工况，合计 68 个会话和 270 条工况与内核组合记录。每个工况在每条路径只提交一次。实验页面分别报告选边、执行和文件读回结果。[查看首轮实验](web/experiments/astra-20261123/index.html)
+**CAD Agent 双内核实测。** 同一 **CAD Agent** 在 34 个案例（135 个工况）上分别为 OCC 和 SMLib 路径各开独立会话提交操作或文字方案，合计 68 个会话和 270 条工况与内核组合记录；执行器使用对应 CAD 几何内核处理校准输入并分别报告选边、几何检查与文件读回，同时并入 55 项 SMLib 同约束原生与显式组合补跑结果。[查看 Agent 双内核实测](web/experiments/dual-kernel-eval/index.html)
 
 网站以 **基准案例** 为主入口，沿用此前逐项核对的输入与工况：原 PDF / 基础模型与选边 / OCC实际结果 / SMLib实际结果。界面采用用户选定的“蓝白实验室”设计；历史实验保留既有链接与返回主入口的操作。保留失败、空结果、碎片和自交；**API 成功不是功能通过**。本库目前是探索性测评集，尚未建立可用于内核排名的统一通过率。[界面设计记录](docs/viewer-design.md)
 
@@ -139,7 +139,7 @@ python bench.py serve
 
 [原版数据与身份边界](data/original-occ/README.md) · [原生复跑](docs/original-occ-native.md) · [组合复跑](docs/original-occ-compositions.md) · [独立审计](docs/original-series-audit.md)
 
-主入口使用 `#series=original`，保留案例与工况的精确链接，例如 `#series=original&case=22&variant=part01-r6`。以下普通请求及 SMLib 结果属于 **历史实验集合**，不能替代当前基准案例的协议；既有 `#series=comparison` 链接仍可查看原记录。
+主入口使用 `#series=original`，保留案例与工况的精确链接，例如 `#series=original&case=22&variant=part01-r6`。以下普通请求及 SMLib 结果属于 **历史实验集合**，不能替代当前基准案例的协议（例如历史对照中的第 11 项 `data/models/11.brep` 仍保留修正前的旧凹谷输入以维持历史字节复现，详见 [版本谱系与历史快照隔离说明](docs/version-lineage.md)）；既有 `#series=comparison` 链接仍可查看原记录。
 
 ## 独立对照实验收录范围
 

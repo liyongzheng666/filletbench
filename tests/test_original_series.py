@@ -12,9 +12,9 @@ class OriginalSeriesTests(unittest.TestCase):
         p=ROOT/'web/data/original-occ/catalog.json'
         self.assertTrue(p.is_file(),'Original reviewed collection is absent from the viewer')
         c=json.loads(p.read_text());numbers=[x['number'] for x in c['cases']]
-        self.assertEqual(numbers,list(range(1,29))+list(range(30,37)))
+        self.assertEqual(numbers,list(range(1,29))+[30,31,33,34,35,36])
         self.assertEqual(c['model_groups'],34)
-        self.assertEqual(c['explanation_only'],[32])
+        self.assertEqual(c['explanation_only'],[])
         self.assertEqual(c['source_review_state_sha256'],'c4e90452d792e28b1b5a0c5a5237ba7043a235c98abffde445b2dbe70c0f8fa5')
         for row in c['cases']:
             d=json.loads((ROOT/'web'/row['data']).read_text())

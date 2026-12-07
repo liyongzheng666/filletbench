@@ -10,7 +10,7 @@ class OriginalSmlibColumnTests(unittest.TestCase):
                 sm=v['smlib'];self.assertTrue(sm.get('pairing_status'))
                 if sm.get('mesh'):
                     self.assertEqual(sm['source_sha256'],c['source_sha256'])
-                    self.assertIn(sm['pairing_status'],['matched_constraints_different_representation','matched_exact_operation_input'])
+                    self.assertIn(sm['pairing_status'],['matched_constraints_different_representation','matched_exact_operation_input','matched_explicit_composition'])
                     self.assertTrue((ROOT/'web'/sm['mesh']).is_file())
                     self.assertTrue((ROOT/'web'/sm['summary']).is_file())
                     self.assertFalse(sm.get('source_feature_passed',False))
@@ -21,11 +21,15 @@ class OriginalSmlibColumnTests(unittest.TestCase):
         self.assertEqual(sm['source_job_id'],'22.part01.ordinary_challenge.r6')
         self.assertTrue(sm['mesh'])
     def test_different_special_protocols_are_not_paired(self):
-        for case,variant in [(35,'proxy-s1p0'),(36,'part01-r1p0')]:
+        c=json.loads((ROOT/'web/data/case36-input/published-case.json').read_text())['case']
+        sm=next(v for v in c['variants'] if v['id']=='part01-r1p0')['smlib']
+        self.assertIsNone(sm.get('mesh'))
+        self.assertIn(sm['pairing_status'],['protocol_not_encoded','no_comparable_run'])
+    def test_explicit_compositions_have_smlib_runs(self):
+        for case,variant in [(17,'cap-r8'),(34,'relative-050'),(35,'proxy-s1p0')]:
             c=json.loads((ROOT/f'web/data/original-occ/cases/{case:02d}.json').read_text())
-            if case==36 and c.get('faceface_protocol'):
-                c=json.loads((ROOT/'web/data/case36-input/published-case.json').read_text())['case']
             sm=next(v for v in c['variants'] if v['id']==variant)['smlib']
-            self.assertIsNone(sm.get('mesh'))
-            self.assertIn(sm['pairing_status'],['protocol_not_encoded','no_comparable_run'])
+            self.assertEqual(sm['pairing_status'],'matched_explicit_composition')
+            self.assertTrue(sm.get('mesh'))
+            self.assertFalse(sm.get('source_feature_passed',False))
 if __name__=='__main__':unittest.main()

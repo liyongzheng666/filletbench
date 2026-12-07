@@ -2,7 +2,8 @@
 
 审计结果：通过。源 review-state SHA-256：`c4e90452d792e28b1b5a0c5a5237ba7043a235c98abffde445b2dbe70c0f8fa5`。
 
-核对 35 条原记录、34 个模型、129 个展示变体；128 个计算变体中 128 个绑定实际新执行，31 的 blade-input 仅保留输入，32 仅说明。
+- **基线审计（`original-series-audit.json`）**：冻结核对 35 条原记录、34 个模型、**129 个基线展示变体**（128 个计算变体绑定实际新执行，`31/blade-input` 仅保留输入，32 仅说明）。
+- **当前已发布扩展口径（`web/data/original-occ/cases/*.json`）**：在保持 129 条基线可追溯的基础上，经专项登记扩展至 **135 个展示变体**——第 08 项新增 R13/R14/R15/R18 四个大半径视图（+4）；第 11 项切换为物理凸肩修正版 `candidate-v6`（`db6c6a78...`）；第 36 项以 R8 原有限面四裁剪模式及独立 OCCT 原生面面基准替换旧 3 档共边前置检查（+2）。各专项独立审计见 [case08-radius-audit.md](case08-radius-audit.md)、[adapters/occt/case11-convexity/README.md](../adapters/occt/case11-convexity/README.md) 与 `data/case36-faceface/protocol.json`。
 
 原生对照 144 次：native_and_step_passed 80，native_rejected 26，step_roundtrip_failed 29，native_quality_failed 9。
 

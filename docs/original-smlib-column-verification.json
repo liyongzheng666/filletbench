@@ -3,8 +3,10 @@
   "passed": true,
   "scope": "Actual requested constraints and evidence identity. Finite NURBS vs analytic BREP representation and global quality remain separate; no full source-feature score.",
   "counts": {
-    "matched_constraints_different_representation": 78,
-    "protocol_not_encoded": 55,
+    "matched_constraints_different_representation": 83,
+    "no_comparable_run": 3,
+    "matched_explicit_composition": 30,
+    "matched_exact_operation_input": 17,
     "not_applicable_input_only": 1,
     "not_applicable_native_api_control": 1
   },
@@ -266,29 +268,29 @@
     {
       "number": 4,
       "variant_id": "part02-r4",
-      "pairing_status": "protocol_not_encoded",
-      "evidence_kind": "not_run",
-      "source_job_id": null,
+      "pairing_status": "no_comparable_run",
+      "evidence_kind": "fresh_run",
+      "source_job_id": "parity.04.part02-r4.smlib",
       "checks": {},
-      "reason": "原版的组合、前处理或特殊约束尚未在 SMLib 中表达为同一协议；不拿其他工况替代。"
+      "reason": "已实测 SMLib 10.0.0 精确 NURBS 导入门：整周无母线缝圆柱面在无自动缝合/修复条件下未通过原生拓扑有效性检查（AssertValid），未进入圆角调用。"
     },
     {
       "number": 4,
       "variant_id": "part02-r2",
-      "pairing_status": "protocol_not_encoded",
-      "evidence_kind": "not_run",
-      "source_job_id": null,
+      "pairing_status": "no_comparable_run",
+      "evidence_kind": "fresh_run",
+      "source_job_id": "parity.04.part02-r2.smlib",
       "checks": {},
-      "reason": "原版的组合、前处理或特殊约束尚未在 SMLib 中表达为同一协议；不拿其他工况替代。"
+      "reason": "已实测 SMLib 10.0.0 精确 NURBS 导入门：整周无母线缝圆柱面在无自动缝合/修复条件下未通过原生拓扑有效性检查（AssertValid），未进入圆角调用。"
     },
     {
       "number": 4,
       "variant_id": "part02-r1",
-      "pairing_status": "protocol_not_encoded",
-      "evidence_kind": "not_run",
-      "source_job_id": null,
+      "pairing_status": "no_comparable_run",
+      "evidence_kind": "fresh_run",
+      "source_job_id": "parity.04.part02-r1.smlib",
       "checks": {},
-      "reason": "原版的组合、前处理或特殊约束尚未在 SMLib 中表达为同一协议；不拿其他工况替代。"
+      "reason": "已实测 SMLib 10.0.0 精确 NURBS 导入门：整周无母线缝圆柱面在无自动缝合/修复条件下未通过原生拓扑有效性检查（AssertValid），未进入圆角调用。"
     },
     {
       "number": 4,
@@ -1246,164 +1248,362 @@
     {
       "number": 16,
       "variant_id": "case1",
-      "pairing_status": "protocol_not_encoded",
-      "evidence_kind": "not_run",
-      "source_job_id": null,
-      "checks": {},
-      "reason": "原版的组合、前处理或特殊约束尚未在 SMLib 中表达为同一协议；不拿其他工况替代。"
+      "pairing_status": "matched_explicit_composition",
+      "evidence_kind": "fresh_run",
+      "source_job_id": "comp.16.case1.smlib",
+      "checks": {
+        "source_case": true,
+        "fixture_identity": true,
+        "radius": true,
+        "native_call": true,
+        "selection": true,
+        "input_admission": true,
+        "no_source_feature_pass": true,
+        "mesh_exists": true,
+        "original_radius": true,
+        "case_definition": true
+      },
+      "reason": "按与 OCC 同协议的显式组合/数学参数在 SMLib 10.0.0 中独立构建，原生验证与 .smb 读回均通过；不计原生自动功能通过，仍待人工外观终审。"
     },
     {
       "number": 16,
       "variant_id": "case2",
-      "pairing_status": "protocol_not_encoded",
-      "evidence_kind": "not_run",
-      "source_job_id": null,
-      "checks": {},
-      "reason": "原版的组合、前处理或特殊约束尚未在 SMLib 中表达为同一协议；不拿其他工况替代。"
+      "pairing_status": "matched_explicit_composition",
+      "evidence_kind": "fresh_run",
+      "source_job_id": "comp.16.case2.smlib",
+      "checks": {
+        "source_case": true,
+        "fixture_identity": true,
+        "radius": true,
+        "native_call": true,
+        "selection": true,
+        "input_admission": true,
+        "no_source_feature_pass": true,
+        "mesh_exists": true,
+        "original_radius": true,
+        "case_definition": true
+      },
+      "reason": "按与 OCC 同协议的显式组合/数学参数在 SMLib 10.0.0 中独立构建，原生验证与 .smb 读回均通过；不计原生自动功能通过，仍待人工外观终审。"
     },
     {
       "number": 17,
       "variant_id": "cap-r8",
-      "pairing_status": "protocol_not_encoded",
-      "evidence_kind": "not_run",
-      "source_job_id": null,
-      "checks": {},
-      "reason": "原版的组合、前处理或特殊约束尚未在 SMLib 中表达为同一协议；不拿其他工况替代。"
+      "pairing_status": "matched_explicit_composition",
+      "evidence_kind": "fresh_run",
+      "source_job_id": "comp.17.cap-r8.smlib",
+      "checks": {
+        "source_case": true,
+        "fixture_identity": true,
+        "radius": true,
+        "native_call": true,
+        "selection": true,
+        "input_admission": true,
+        "no_source_feature_pass": true,
+        "mesh_exists": true,
+        "original_radius": true,
+        "case_definition": true
+      },
+      "reason": "按与 OCC 同协议的显式组合/数学参数在 SMLib 10.0.0 中独立构建，原生验证与 .smb 读回均通过；不计原生自动功能通过，仍待人工外观终审。"
     },
     {
       "number": 17,
       "variant_id": "cap-r4",
-      "pairing_status": "protocol_not_encoded",
-      "evidence_kind": "not_run",
-      "source_job_id": null,
-      "checks": {},
-      "reason": "原版的组合、前处理或特殊约束尚未在 SMLib 中表达为同一协议；不拿其他工况替代。"
+      "pairing_status": "matched_explicit_composition",
+      "evidence_kind": "fresh_run",
+      "source_job_id": "comp.17.cap-r4.smlib",
+      "checks": {
+        "source_case": true,
+        "fixture_identity": true,
+        "radius": true,
+        "native_call": true,
+        "selection": true,
+        "input_admission": true,
+        "no_source_feature_pass": true,
+        "mesh_exists": true,
+        "original_radius": true,
+        "case_definition": true
+      },
+      "reason": "按与 OCC 同协议的显式组合/数学参数在 SMLib 10.0.0 中独立构建，原生验证与 .smb 读回均通过；不计原生自动功能通过，仍待人工外观终审。"
     },
     {
       "number": 18,
       "variant_id": "plane-r8",
-      "pairing_status": "protocol_not_encoded",
-      "evidence_kind": "not_run",
-      "source_job_id": null,
-      "checks": {},
-      "reason": "原版的组合、前处理或特殊约束尚未在 SMLib 中表达为同一协议；不拿其他工况替代。"
+      "pairing_status": "matched_explicit_composition",
+      "evidence_kind": "fresh_run",
+      "source_job_id": "comp.18.plane-r8.smlib",
+      "checks": {
+        "source_case": true,
+        "fixture_identity": true,
+        "radius": true,
+        "native_call": true,
+        "selection": true,
+        "input_admission": true,
+        "no_source_feature_pass": true,
+        "mesh_exists": true,
+        "original_radius": true,
+        "case_definition": true
+      },
+      "reason": "按与 OCC 同协议的显式组合/数学参数在 SMLib 10.0.0 中独立构建，原生验证与 .smb 读回均通过；不计原生自动功能通过，仍待人工外观终审。"
     },
     {
       "number": 18,
       "variant_id": "sheet-r8",
-      "pairing_status": "protocol_not_encoded",
-      "evidence_kind": "not_run",
-      "source_job_id": null,
-      "checks": {},
-      "reason": "原版的组合、前处理或特殊约束尚未在 SMLib 中表达为同一协议；不拿其他工况替代。"
+      "pairing_status": "matched_explicit_composition",
+      "evidence_kind": "fresh_run",
+      "source_job_id": "comp.18.sheet-r8.smlib",
+      "checks": {
+        "source_case": true,
+        "fixture_identity": true,
+        "radius": true,
+        "native_call": true,
+        "selection": true,
+        "input_admission": true,
+        "no_source_feature_pass": true,
+        "mesh_exists": true,
+        "original_radius": true,
+        "case_definition": true
+      },
+      "reason": "按与 OCC 同协议的显式组合/数学参数在 SMLib 10.0.0 中独立构建，原生验证与 .smb 读回均通过；不计原生自动功能通过，仍待人工外观终审。"
     },
     {
       "number": 18,
       "variant_id": "plane-r4",
-      "pairing_status": "protocol_not_encoded",
-      "evidence_kind": "not_run",
-      "source_job_id": null,
-      "checks": {},
-      "reason": "原版的组合、前处理或特殊约束尚未在 SMLib 中表达为同一协议；不拿其他工况替代。"
+      "pairing_status": "matched_explicit_composition",
+      "evidence_kind": "fresh_run",
+      "source_job_id": "comp.18.plane-r4.smlib",
+      "checks": {
+        "source_case": true,
+        "fixture_identity": true,
+        "radius": true,
+        "native_call": true,
+        "selection": true,
+        "input_admission": true,
+        "no_source_feature_pass": true,
+        "mesh_exists": true,
+        "original_radius": true,
+        "case_definition": true
+      },
+      "reason": "按与 OCC 同协议的显式组合/数学参数在 SMLib 10.0.0 中独立构建，原生验证与 .smb 读回均通过；不计原生自动功能通过，仍待人工外观终审。"
     },
     {
       "number": 18,
       "variant_id": "sheet-r4",
-      "pairing_status": "protocol_not_encoded",
-      "evidence_kind": "not_run",
-      "source_job_id": null,
-      "checks": {},
-      "reason": "原版的组合、前处理或特殊约束尚未在 SMLib 中表达为同一协议；不拿其他工况替代。"
+      "pairing_status": "matched_explicit_composition",
+      "evidence_kind": "fresh_run",
+      "source_job_id": "comp.18.sheet-r4.smlib",
+      "checks": {
+        "source_case": true,
+        "fixture_identity": true,
+        "radius": true,
+        "native_call": true,
+        "selection": true,
+        "input_admission": true,
+        "no_source_feature_pass": true,
+        "mesh_exists": true,
+        "original_radius": true,
+        "case_definition": true
+      },
+      "reason": "按与 OCC 同协议的显式组合/数学参数在 SMLib 10.0.0 中独立构建，原生验证与 .smb 读回均通过；不计原生自动功能通过，仍待人工外观终审。"
     },
     {
       "number": 19,
       "variant_id": "edge-left",
-      "pairing_status": "protocol_not_encoded",
-      "evidence_kind": "not_run",
-      "source_job_id": null,
-      "checks": {},
-      "reason": "原版的组合、前处理或特殊约束尚未在 SMLib 中表达为同一协议；不拿其他工况替代。"
+      "pairing_status": "matched_explicit_composition",
+      "evidence_kind": "fresh_run",
+      "source_job_id": "comp.19.edge-left.smlib",
+      "checks": {
+        "source_case": true,
+        "fixture_identity": true,
+        "radius": true,
+        "native_call": true,
+        "selection": true,
+        "input_admission": true,
+        "no_source_feature_pass": true,
+        "mesh_exists": true,
+        "original_radius": true,
+        "case_definition": true
+      },
+      "reason": "按与 OCC 同协议的显式组合/数学参数在 SMLib 10.0.0 中独立构建，原生验证与 .smb 读回均通过；不计原生自动功能通过，仍待人工外观终审。"
     },
     {
       "number": 19,
       "variant_id": "face-left",
-      "pairing_status": "protocol_not_encoded",
-      "evidence_kind": "not_run",
-      "source_job_id": null,
-      "checks": {},
-      "reason": "原版的组合、前处理或特殊约束尚未在 SMLib 中表达为同一协议；不拿其他工况替代。"
+      "pairing_status": "matched_explicit_composition",
+      "evidence_kind": "fresh_run",
+      "source_job_id": "comp.19.face-left.smlib",
+      "checks": {
+        "source_case": true,
+        "fixture_identity": true,
+        "radius": true,
+        "native_call": true,
+        "selection": true,
+        "input_admission": true,
+        "no_source_feature_pass": true,
+        "mesh_exists": true,
+        "original_radius": true,
+        "case_definition": true
+      },
+      "reason": "按与 OCC 同协议的显式组合/数学参数在 SMLib 10.0.0 中独立构建，原生验证与 .smb 读回均通过；不计原生自动功能通过，仍待人工外观终审。"
     },
     {
       "number": 19,
       "variant_id": "direction-right",
-      "pairing_status": "protocol_not_encoded",
-      "evidence_kind": "not_run",
-      "source_job_id": null,
-      "checks": {},
-      "reason": "原版的组合、前处理或特殊约束尚未在 SMLib 中表达为同一协议；不拿其他工况替代。"
+      "pairing_status": "matched_explicit_composition",
+      "evidence_kind": "fresh_run",
+      "source_job_id": "comp.19.direction-right.smlib",
+      "checks": {
+        "source_case": true,
+        "fixture_identity": true,
+        "radius": true,
+        "native_call": true,
+        "selection": true,
+        "input_admission": true,
+        "no_source_feature_pass": true,
+        "mesh_exists": true,
+        "original_radius": true,
+        "case_definition": true
+      },
+      "reason": "按与 OCC 同协议的显式组合/数学参数在 SMLib 10.0.0 中独立构建，原生验证与 .smb 读回均通过；不计原生自动功能通过，仍待人工外观终审。"
     },
     {
       "number": 19,
       "variant_id": "r5-control",
-      "pairing_status": "protocol_not_encoded",
-      "evidence_kind": "not_run",
-      "source_job_id": null,
-      "checks": {},
-      "reason": "原版的组合、前处理或特殊约束尚未在 SMLib 中表达为同一协议；不拿其他工况替代。"
+      "pairing_status": "matched_constraints_different_representation",
+      "evidence_kind": "fresh_run",
+      "source_job_id": "parity.19.r5-control.smlib",
+      "checks": {
+        "source_case": true,
+        "fixture_identity": true,
+        "radius": true,
+        "native_call": true,
+        "selection": true,
+        "input_admission": true,
+        "no_source_feature_pass": true,
+        "mesh_exists": true,
+        "original_radius": true,
+        "case_definition": true
+      },
+      "reason": "按与 OCC 同源/同操作输入及相同目标边与半径补跑 SMLib 10.0.0，原生调用返回 1000 且 SMB 读回通过；仍待人工外观终审。"
     },
     {
       "number": 20,
       "variant_id": "patch-no",
-      "pairing_status": "protocol_not_encoded",
-      "evidence_kind": "not_run",
-      "source_job_id": null,
-      "checks": {},
-      "reason": "原版的组合、前处理或特殊约束尚未在 SMLib 中表达为同一协议；不拿其他工况替代。"
+      "pairing_status": "matched_explicit_composition",
+      "evidence_kind": "fresh_run",
+      "source_job_id": "comp.20.patch-no.smlib",
+      "checks": {
+        "source_case": true,
+        "fixture_identity": true,
+        "radius": true,
+        "native_call": true,
+        "selection": true,
+        "input_admission": true,
+        "no_source_feature_pass": true,
+        "mesh_exists": true,
+        "original_radius": true,
+        "case_definition": true
+      },
+      "reason": "按与 OCC 相同显式组合协议调用 SMLib 10.0.0，原生调用返回 1001；保留失败候选供对照，未生成目标圆角。"
     },
     {
       "number": 20,
       "variant_id": "patch-yes",
-      "pairing_status": "protocol_not_encoded",
-      "evidence_kind": "not_run",
-      "source_job_id": null,
-      "checks": {},
-      "reason": "原版的组合、前处理或特殊约束尚未在 SMLib 中表达为同一协议；不拿其他工况替代。"
+      "pairing_status": "matched_explicit_composition",
+      "evidence_kind": "fresh_run",
+      "source_job_id": "comp.20.patch-yes.smlib",
+      "checks": {
+        "source_case": true,
+        "fixture_identity": true,
+        "radius": true,
+        "native_call": true,
+        "selection": true,
+        "input_admission": true,
+        "no_source_feature_pass": true,
+        "mesh_exists": true,
+        "original_radius": true,
+        "case_definition": true
+      },
+      "reason": "按与 OCC 相同显式组合协议调用 SMLib 10.0.0，原生调用返回 1001；保留失败候选供对照，未生成目标圆角。"
     },
     {
       "number": 20,
       "variant_id": "native-full-front-chain-r1",
-      "pairing_status": "protocol_not_encoded",
-      "evidence_kind": "not_run",
-      "source_job_id": null,
-      "checks": {},
-      "reason": "原版的组合、前处理或特殊约束尚未在 SMLib 中表达为同一协议；不拿其他工况替代。"
+      "pairing_status": "matched_constraints_different_representation",
+      "evidence_kind": "fresh_run",
+      "source_job_id": "parity.20.native-full-front-chain-r1.smlib",
+      "checks": {
+        "source_case": true,
+        "fixture_identity": true,
+        "radius": true,
+        "native_call": true,
+        "selection": true,
+        "input_admission": true,
+        "no_source_feature_pass": true,
+        "mesh_exists": true,
+        "original_radius": true,
+        "case_definition": true
+      },
+      "reason": "SMLib 10.0.0 原生调用返回 1000 并生成候选，但独立 SMB 读回校验未通过；保留候选几何供核对。"
     },
     {
       "number": 20,
       "variant_id": "native-full-front-chain-r2",
-      "pairing_status": "protocol_not_encoded",
-      "evidence_kind": "not_run",
-      "source_job_id": null,
-      "checks": {},
-      "reason": "原版的组合、前处理或特殊约束尚未在 SMLib 中表达为同一协议；不拿其他工况替代。"
+      "pairing_status": "matched_constraints_different_representation",
+      "evidence_kind": "fresh_run",
+      "source_job_id": "parity.20.native-full-front-chain-r2.smlib",
+      "checks": {
+        "source_case": true,
+        "fixture_identity": true,
+        "radius": true,
+        "native_call": true,
+        "selection": true,
+        "input_admission": true,
+        "no_source_feature_pass": true,
+        "mesh_exists": true,
+        "original_radius": true,
+        "case_definition": true
+      },
+      "reason": "SMLib 10.0.0 原生调用返回 1000 并生成候选，但独立 SMB 读回校验未通过；保留候选几何供核对。"
     },
     {
       "number": 21,
       "variant_id": "both-stop-r4",
-      "pairing_status": "protocol_not_encoded",
-      "evidence_kind": "not_run",
-      "source_job_id": null,
-      "checks": {},
-      "reason": "原版的组合、前处理或特殊约束尚未在 SMLib 中表达为同一协议；不拿其他工况替代。"
+      "pairing_status": "matched_explicit_composition",
+      "evidence_kind": "fresh_run",
+      "source_job_id": "comp.21.both-stop-r4.smlib",
+      "checks": {
+        "source_case": true,
+        "fixture_identity": true,
+        "radius": true,
+        "native_call": true,
+        "selection": true,
+        "input_admission": true,
+        "no_source_feature_pass": true,
+        "mesh_exists": true,
+        "original_radius": true,
+        "case_definition": true
+      },
+      "reason": "按与 OCC 同协议的显式组合/数学参数在 SMLib 10.0.0 中独立构建，原生验证与 .smb 读回均通过；不计原生自动功能通过，仍待人工外观终审。"
     },
     {
       "number": 21,
       "variant_id": "right-stop-left-continue-r4",
-      "pairing_status": "protocol_not_encoded",
-      "evidence_kind": "not_run",
-      "source_job_id": null,
-      "checks": {},
-      "reason": "原版的组合、前处理或特殊约束尚未在 SMLib 中表达为同一协议；不拿其他工况替代。"
+      "pairing_status": "matched_explicit_composition",
+      "evidence_kind": "fresh_run",
+      "source_job_id": "comp.21.right-stop-left-continue-r4.smlib",
+      "checks": {
+        "source_case": true,
+        "fixture_identity": true,
+        "radius": true,
+        "native_call": true,
+        "selection": true,
+        "input_admission": true,
+        "no_source_feature_pass": true,
+        "mesh_exists": true,
+        "original_radius": true,
+        "case_definition": true
+      },
+      "reason": "按与 OCC 相同显式组合协议调用 SMLib 10.0.0，原生调用返回 1001；保留失败候选供对照，未生成目标圆角。"
     },
     {
       "number": 21,
@@ -1427,11 +1627,22 @@
     {
       "number": 21,
       "variant_id": "right-stop-left-continue-r2",
-      "pairing_status": "protocol_not_encoded",
-      "evidence_kind": "not_run",
-      "source_job_id": null,
-      "checks": {},
-      "reason": "原版的组合、前处理或特殊约束尚未在 SMLib 中表达为同一协议；不拿其他工况替代。"
+      "pairing_status": "matched_explicit_composition",
+      "evidence_kind": "fresh_run",
+      "source_job_id": "comp.21.right-stop-left-continue-r2.smlib",
+      "checks": {
+        "source_case": true,
+        "fixture_identity": true,
+        "radius": true,
+        "native_call": true,
+        "selection": true,
+        "input_admission": true,
+        "no_source_feature_pass": true,
+        "mesh_exists": true,
+        "original_radius": true,
+        "case_definition": true
+      },
+      "reason": "按与 OCC 相同显式组合协议调用 SMLib 10.0.0，原生调用返回 1001；保留失败候选供对照，未生成目标圆角。"
     },
     {
       "number": 22,
@@ -1493,38 +1704,82 @@
     {
       "number": 23,
       "variant_id": "notch-r2",
-      "pairing_status": "protocol_not_encoded",
-      "evidence_kind": "not_run",
-      "source_job_id": null,
-      "checks": {},
-      "reason": "原版的组合、前处理或特殊约束尚未在 SMLib 中表达为同一协议；不拿其他工况替代。"
+      "pairing_status": "matched_explicit_composition",
+      "evidence_kind": "fresh_run",
+      "source_job_id": "comp.23.notch-r2.smlib",
+      "checks": {
+        "source_case": true,
+        "fixture_identity": true,
+        "radius": true,
+        "native_call": true,
+        "selection": true,
+        "input_admission": true,
+        "no_source_feature_pass": true,
+        "mesh_exists": true,
+        "original_radius": true,
+        "case_definition": true
+      },
+      "reason": "按与 OCC 同协议的显式组合/数学参数在 SMLib 10.0.0 中独立构建，原生验证与 .smb 读回均通过；不计原生自动功能通过，仍待人工外观终审。"
     },
     {
       "number": 23,
       "variant_id": "notch-r2p5",
-      "pairing_status": "protocol_not_encoded",
-      "evidence_kind": "not_run",
-      "source_job_id": null,
-      "checks": {},
-      "reason": "原版的组合、前处理或特殊约束尚未在 SMLib 中表达为同一协议；不拿其他工况替代。"
+      "pairing_status": "matched_explicit_composition",
+      "evidence_kind": "fresh_run",
+      "source_job_id": "comp.23.notch-r2p5.smlib",
+      "checks": {
+        "source_case": true,
+        "fixture_identity": true,
+        "radius": true,
+        "native_call": true,
+        "selection": true,
+        "input_admission": true,
+        "no_source_feature_pass": true,
+        "mesh_exists": true,
+        "original_radius": true,
+        "case_definition": true
+      },
+      "reason": "按与 OCC 同协议的显式组合/数学参数在 SMLib 10.0.0 中独立构建，原生验证与 .smb 读回均通过；不计原生自动功能通过，仍待人工外观终审。"
     },
     {
       "number": 23,
       "variant_id": "notch-r2-secondary-r0p5",
-      "pairing_status": "protocol_not_encoded",
-      "evidence_kind": "not_run",
-      "source_job_id": null,
-      "checks": {},
-      "reason": "原版的组合、前处理或特殊约束尚未在 SMLib 中表达为同一协议；不拿其他工况替代。"
+      "pairing_status": "matched_explicit_composition",
+      "evidence_kind": "fresh_run",
+      "source_job_id": "comp.23.notch-r2-secondary-r0p5.smlib",
+      "checks": {
+        "source_case": true,
+        "fixture_identity": true,
+        "radius": true,
+        "native_call": true,
+        "selection": true,
+        "input_admission": true,
+        "no_source_feature_pass": true,
+        "mesh_exists": true,
+        "original_radius": true,
+        "case_definition": true
+      },
+      "reason": "SMLib 10.0.0 显式组合构造返回 1000 并输出三维网格，但原生 .smb 读回 AssertValid 未通过；保留候选供诊断。"
     },
     {
       "number": 23,
       "variant_id": "notch-r2p5-secondary-r0p25",
-      "pairing_status": "protocol_not_encoded",
-      "evidence_kind": "not_run",
-      "source_job_id": null,
-      "checks": {},
-      "reason": "原版的组合、前处理或特殊约束尚未在 SMLib 中表达为同一协议；不拿其他工况替代。"
+      "pairing_status": "matched_explicit_composition",
+      "evidence_kind": "fresh_run",
+      "source_job_id": "comp.23.notch-r2p5-secondary-r0p25.smlib",
+      "checks": {
+        "source_case": true,
+        "fixture_identity": true,
+        "radius": true,
+        "native_call": true,
+        "selection": true,
+        "input_admission": true,
+        "no_source_feature_pass": true,
+        "mesh_exists": true,
+        "original_radius": true,
+        "case_definition": true
+      },
+      "reason": "按与 OCC 同协议的显式组合/数学参数在 SMLib 10.0.0 中独立构建，原生验证与 .smb 读回均通过；不计原生自动功能通过，仍待人工外观终审。"
     },
     {
       "number": 24,
@@ -1548,20 +1803,42 @@
     {
       "number": 24,
       "variant_id": "convex-then-concave-r6",
-      "pairing_status": "protocol_not_encoded",
-      "evidence_kind": "not_run",
-      "source_job_id": null,
-      "checks": {},
-      "reason": "原版的组合、前处理或特殊约束尚未在 SMLib 中表达为同一协议；不拿其他工况替代。"
+      "pairing_status": "matched_constraints_different_representation",
+      "evidence_kind": "fresh_run",
+      "source_job_id": "parity.24.convex-then-concave-r6.smlib",
+      "checks": {
+        "source_case": true,
+        "fixture_identity": true,
+        "radius": true,
+        "native_call": true,
+        "selection": true,
+        "input_admission": true,
+        "no_source_feature_pass": true,
+        "mesh_exists": true,
+        "original_radius": true,
+        "case_definition": true
+      },
+      "reason": "SMLib 10.0.0 原生调用返回 1001；保留失败候选供对照，未生成目标圆角。"
     },
     {
       "number": 24,
       "variant_id": "concave-then-convex-r6",
-      "pairing_status": "protocol_not_encoded",
-      "evidence_kind": "not_run",
-      "source_job_id": null,
-      "checks": {},
-      "reason": "原版的组合、前处理或特殊约束尚未在 SMLib 中表达为同一协议；不拿其他工况替代。"
+      "pairing_status": "matched_constraints_different_representation",
+      "evidence_kind": "fresh_run",
+      "source_job_id": "parity.24.concave-then-convex-r6.smlib",
+      "checks": {
+        "source_case": true,
+        "fixture_identity": true,
+        "radius": true,
+        "native_call": true,
+        "selection": true,
+        "input_admission": true,
+        "no_source_feature_pass": true,
+        "mesh_exists": true,
+        "original_radius": true,
+        "case_definition": true
+      },
+      "reason": "SMLib 10.0.0 原生调用返回 1001；保留失败候选供对照，未生成目标圆角。"
     },
     {
       "number": 24,
@@ -1683,137 +1960,302 @@
     {
       "number": 27,
       "variant_id": "part01-r1p0",
-      "pairing_status": "protocol_not_encoded",
-      "evidence_kind": "not_run",
-      "source_job_id": null,
-      "checks": {},
-      "reason": "原版的组合、前处理或特殊约束尚未在 SMLib 中表达为同一协议；不拿其他工况替代。"
+      "pairing_status": "matched_exact_operation_input",
+      "evidence_kind": "fresh_run",
+      "source_job_id": "parity.27.part01-r1p0.smlib",
+      "checks": {
+        "source_case": true,
+        "fixture_identity": true,
+        "radius": true,
+        "native_call": true,
+        "selection": true,
+        "input_admission": true,
+        "no_source_feature_pass": true,
+        "mesh_exists": true,
+        "original_radius": true,
+        "case_definition": true
+      },
+      "reason": "按与 OCC 同源/同操作输入及相同目标边与半径补跑 SMLib 10.0.0，原生调用返回 1000 且 SMB 读回通过；仍待人工外观终审。"
     },
     {
       "number": 27,
       "variant_id": "part01-r2p0",
-      "pairing_status": "protocol_not_encoded",
-      "evidence_kind": "not_run",
-      "source_job_id": null,
-      "checks": {},
-      "reason": "原版的组合、前处理或特殊约束尚未在 SMLib 中表达为同一协议；不拿其他工况替代。"
+      "pairing_status": "matched_exact_operation_input",
+      "evidence_kind": "fresh_run",
+      "source_job_id": "parity.27.part01-r2p0.smlib",
+      "checks": {
+        "source_case": true,
+        "fixture_identity": true,
+        "radius": true,
+        "native_call": true,
+        "selection": true,
+        "input_admission": true,
+        "no_source_feature_pass": true,
+        "mesh_exists": true,
+        "original_radius": true,
+        "case_definition": true
+      },
+      "reason": "按与 OCC 同源/同操作输入及相同目标边与半径补跑 SMLib 10.0.0，原生调用返回 1000 且 SMB 读回通过；仍待人工外观终审。"
     },
     {
       "number": 27,
       "variant_id": "part01-r0p5",
-      "pairing_status": "protocol_not_encoded",
-      "evidence_kind": "not_run",
-      "source_job_id": null,
-      "checks": {},
-      "reason": "原版的组合、前处理或特殊约束尚未在 SMLib 中表达为同一协议；不拿其他工况替代。"
+      "pairing_status": "matched_exact_operation_input",
+      "evidence_kind": "fresh_run",
+      "source_job_id": "parity.27.part01-r0p5.smlib",
+      "checks": {
+        "source_case": true,
+        "fixture_identity": true,
+        "radius": true,
+        "native_call": true,
+        "selection": true,
+        "input_admission": true,
+        "no_source_feature_pass": true,
+        "mesh_exists": true,
+        "original_radius": true,
+        "case_definition": true
+      },
+      "reason": "按与 OCC 同源/同操作输入及相同目标边与半径补跑 SMLib 10.0.0，原生调用返回 1000 且 SMB 读回通过；仍待人工外观终审。"
     },
     {
       "number": 27,
       "variant_id": "part02-r1p0",
-      "pairing_status": "protocol_not_encoded",
-      "evidence_kind": "not_run",
-      "source_job_id": null,
-      "checks": {},
-      "reason": "原版的组合、前处理或特殊约束尚未在 SMLib 中表达为同一协议；不拿其他工况替代。"
+      "pairing_status": "matched_exact_operation_input",
+      "evidence_kind": "fresh_run",
+      "source_job_id": "parity.27.part02-r1p0.smlib",
+      "checks": {
+        "source_case": true,
+        "fixture_identity": true,
+        "radius": true,
+        "native_call": true,
+        "selection": true,
+        "input_admission": true,
+        "no_source_feature_pass": true,
+        "mesh_exists": true,
+        "original_radius": true,
+        "case_definition": true
+      },
+      "reason": "按与 OCC 同源/同操作输入及相同目标边与半径补跑 SMLib 10.0.0，原生调用返回 1000 且 SMB 读回通过；仍待人工外观终审。"
     },
     {
       "number": 27,
       "variant_id": "part02-r2p0",
-      "pairing_status": "protocol_not_encoded",
-      "evidence_kind": "not_run",
-      "source_job_id": null,
-      "checks": {},
-      "reason": "原版的组合、前处理或特殊约束尚未在 SMLib 中表达为同一协议；不拿其他工况替代。"
+      "pairing_status": "matched_exact_operation_input",
+      "evidence_kind": "fresh_run",
+      "source_job_id": "parity.27.part02-r2p0.smlib",
+      "checks": {
+        "source_case": true,
+        "fixture_identity": true,
+        "radius": true,
+        "native_call": true,
+        "selection": true,
+        "input_admission": true,
+        "no_source_feature_pass": true,
+        "mesh_exists": true,
+        "original_radius": true,
+        "case_definition": true
+      },
+      "reason": "按与 OCC 同源/同操作输入及相同目标边与半径补跑 SMLib 10.0.0，原生调用返回 1000 且 SMB 读回通过；仍待人工外观终审。"
     },
     {
       "number": 27,
       "variant_id": "part02-r0p5",
-      "pairing_status": "protocol_not_encoded",
-      "evidence_kind": "not_run",
-      "source_job_id": null,
-      "checks": {},
-      "reason": "原版的组合、前处理或特殊约束尚未在 SMLib 中表达为同一协议；不拿其他工况替代。"
+      "pairing_status": "matched_exact_operation_input",
+      "evidence_kind": "fresh_run",
+      "source_job_id": "parity.27.part02-r0p5.smlib",
+      "checks": {
+        "source_case": true,
+        "fixture_identity": true,
+        "radius": true,
+        "native_call": true,
+        "selection": true,
+        "input_admission": true,
+        "no_source_feature_pass": true,
+        "mesh_exists": true,
+        "original_radius": true,
+        "case_definition": true
+      },
+      "reason": "按与 OCC 同源/同操作输入及相同目标边与半径补跑 SMLib 10.0.0，原生调用返回 1000 且 SMB 读回通过；仍待人工外观终审。"
     },
     {
       "number": 28,
       "variant_id": "part01-r1p0",
-      "pairing_status": "protocol_not_encoded",
-      "evidence_kind": "not_run",
-      "source_job_id": null,
-      "checks": {},
-      "reason": "原版的组合、前处理或特殊约束尚未在 SMLib 中表达为同一协议；不拿其他工况替代。"
+      "pairing_status": "matched_exact_operation_input",
+      "evidence_kind": "fresh_run",
+      "source_job_id": "parity.28.part01-r1p0.smlib",
+      "checks": {
+        "source_case": true,
+        "fixture_identity": true,
+        "radius": true,
+        "native_call": true,
+        "selection": true,
+        "input_admission": true,
+        "no_source_feature_pass": true,
+        "mesh_exists": true,
+        "original_radius": true,
+        "case_definition": true
+      },
+      "reason": "按与 OCC 同源/同操作输入及相同目标边与半径补跑 SMLib 10.0.0，原生调用返回 1000 且 SMB 读回通过；仍待人工外观终审。"
     },
     {
       "number": 28,
       "variant_id": "part01-r2p0",
-      "pairing_status": "protocol_not_encoded",
-      "evidence_kind": "not_run",
-      "source_job_id": null,
-      "checks": {},
-      "reason": "原版的组合、前处理或特殊约束尚未在 SMLib 中表达为同一协议；不拿其他工况替代。"
+      "pairing_status": "matched_exact_operation_input",
+      "evidence_kind": "fresh_run",
+      "source_job_id": "parity.28.part01-r2p0.smlib",
+      "checks": {
+        "source_case": true,
+        "fixture_identity": true,
+        "radius": true,
+        "native_call": true,
+        "selection": true,
+        "input_admission": true,
+        "no_source_feature_pass": true,
+        "mesh_exists": true,
+        "original_radius": true,
+        "case_definition": true
+      },
+      "reason": "按与 OCC 同源/同操作输入及相同目标边与半径补跑 SMLib 10.0.0，原生调用返回 1000 且 SMB 读回通过；仍待人工外观终审。"
     },
     {
       "number": 28,
       "variant_id": "part01-r0p5",
-      "pairing_status": "protocol_not_encoded",
-      "evidence_kind": "not_run",
-      "source_job_id": null,
-      "checks": {},
-      "reason": "原版的组合、前处理或特殊约束尚未在 SMLib 中表达为同一协议；不拿其他工况替代。"
+      "pairing_status": "matched_exact_operation_input",
+      "evidence_kind": "fresh_run",
+      "source_job_id": "parity.28.part01-r0p5.smlib",
+      "checks": {
+        "source_case": true,
+        "fixture_identity": true,
+        "radius": true,
+        "native_call": true,
+        "selection": true,
+        "input_admission": true,
+        "no_source_feature_pass": true,
+        "mesh_exists": true,
+        "original_radius": true,
+        "case_definition": true
+      },
+      "reason": "按与 OCC 同源/同操作输入及相同目标边与半径补跑 SMLib 10.0.0，原生调用返回 1000 且 SMB 读回通过；仍待人工外观终审。"
     },
     {
       "number": 30,
       "variant_id": "part01-r1p0",
-      "pairing_status": "protocol_not_encoded",
-      "evidence_kind": "not_run",
-      "source_job_id": null,
-      "checks": {},
-      "reason": "原版的组合、前处理或特殊约束尚未在 SMLib 中表达为同一协议；不拿其他工况替代。"
+      "pairing_status": "matched_exact_operation_input",
+      "evidence_kind": "fresh_run",
+      "source_job_id": "parity.30.part01-r1p0.smlib",
+      "checks": {
+        "source_case": true,
+        "fixture_identity": true,
+        "radius": true,
+        "native_call": true,
+        "selection": true,
+        "input_admission": true,
+        "no_source_feature_pass": true,
+        "mesh_exists": true,
+        "original_radius": true,
+        "case_definition": true
+      },
+      "reason": "按与 OCC 同源/同操作输入及相同目标边与半径补跑 SMLib 10.0.0，原生调用返回 1000 且 SMB 读回通过；仍待人工外观终审。"
     },
     {
       "number": 30,
       "variant_id": "part01-r2p0",
-      "pairing_status": "protocol_not_encoded",
-      "evidence_kind": "not_run",
-      "source_job_id": null,
-      "checks": {},
-      "reason": "原版的组合、前处理或特殊约束尚未在 SMLib 中表达为同一协议；不拿其他工况替代。"
+      "pairing_status": "matched_exact_operation_input",
+      "evidence_kind": "fresh_run",
+      "source_job_id": "parity.30.part01-r2p0.smlib",
+      "checks": {
+        "source_case": true,
+        "fixture_identity": true,
+        "radius": true,
+        "native_call": true,
+        "selection": true,
+        "input_admission": true,
+        "no_source_feature_pass": true,
+        "mesh_exists": true,
+        "original_radius": true,
+        "case_definition": true
+      },
+      "reason": "按与 OCC 同源/同操作输入及相同目标边与半径补跑 SMLib 10.0.0，原生调用返回 1000 且 SMB 读回通过；仍待人工外观终审。"
     },
     {
       "number": 30,
       "variant_id": "part01-r0p5",
-      "pairing_status": "protocol_not_encoded",
-      "evidence_kind": "not_run",
-      "source_job_id": null,
-      "checks": {},
-      "reason": "原版的组合、前处理或特殊约束尚未在 SMLib 中表达为同一协议；不拿其他工况替代。"
+      "pairing_status": "matched_exact_operation_input",
+      "evidence_kind": "fresh_run",
+      "source_job_id": "parity.30.part01-r0p5.smlib",
+      "checks": {
+        "source_case": true,
+        "fixture_identity": true,
+        "radius": true,
+        "native_call": true,
+        "selection": true,
+        "input_admission": true,
+        "no_source_feature_pass": true,
+        "mesh_exists": true,
+        "original_radius": true,
+        "case_definition": true
+      },
+      "reason": "按与 OCC 同源/同操作输入及相同目标边与半径补跑 SMLib 10.0.0，原生调用返回 1000 且 SMB 读回通过；仍待人工外观终审。"
     },
     {
       "number": 30,
       "variant_id": "part02-r1p0",
-      "pairing_status": "protocol_not_encoded",
-      "evidence_kind": "not_run",
-      "source_job_id": null,
-      "checks": {},
-      "reason": "原版的组合、前处理或特殊约束尚未在 SMLib 中表达为同一协议；不拿其他工况替代。"
+      "pairing_status": "matched_exact_operation_input",
+      "evidence_kind": "fresh_run",
+      "source_job_id": "parity.30.part02-r1p0.smlib",
+      "checks": {
+        "source_case": true,
+        "fixture_identity": true,
+        "radius": true,
+        "native_call": true,
+        "selection": true,
+        "input_admission": true,
+        "no_source_feature_pass": true,
+        "mesh_exists": true,
+        "original_radius": true,
+        "case_definition": true
+      },
+      "reason": "按与 OCC 同源/同操作输入及相同目标边与半径补跑 SMLib 10.0.0，原生调用返回 1000 且 SMB 读回通过；仍待人工外观终审。"
     },
     {
       "number": 30,
       "variant_id": "part02-r2p0",
-      "pairing_status": "protocol_not_encoded",
-      "evidence_kind": "not_run",
-      "source_job_id": null,
-      "checks": {},
-      "reason": "原版的组合、前处理或特殊约束尚未在 SMLib 中表达为同一协议；不拿其他工况替代。"
+      "pairing_status": "matched_exact_operation_input",
+      "evidence_kind": "fresh_run",
+      "source_job_id": "parity.30.part02-r2p0.smlib",
+      "checks": {
+        "source_case": true,
+        "fixture_identity": true,
+        "radius": true,
+        "native_call": true,
+        "selection": true,
+        "input_admission": true,
+        "no_source_feature_pass": true,
+        "mesh_exists": true,
+        "original_radius": true,
+        "case_definition": true
+      },
+      "reason": "按与 OCC 同源/同操作输入及相同目标边与半径补跑 SMLib 10.0.0，原生调用返回 1000 且 SMB 读回通过；仍待人工外观终审。"
     },
     {
       "number": 30,
       "variant_id": "part02-r0p5",
-      "pairing_status": "protocol_not_encoded",
-      "evidence_kind": "not_run",
-      "source_job_id": null,
-      "checks": {},
-      "reason": "原版的组合、前处理或特殊约束尚未在 SMLib 中表达为同一协议；不拿其他工况替代。"
+      "pairing_status": "matched_exact_operation_input",
+      "evidence_kind": "fresh_run",
+      "source_job_id": "parity.30.part02-r0p5.smlib",
+      "checks": {
+        "source_case": true,
+        "fixture_identity": true,
+        "radius": true,
+        "native_call": true,
+        "selection": true,
+        "input_admission": true,
+        "no_source_feature_pass": true,
+        "mesh_exists": true,
+        "original_radius": true,
+        "case_definition": true
+      },
+      "reason": "按与 OCC 同源/同操作输入及相同目标边与半径补跑 SMLib 10.0.0，原生调用返回 1000 且 SMB 读回通过；仍待人工外观终审。"
     },
     {
       "number": 31,
@@ -1903,20 +2345,42 @@
     {
       "number": 33,
       "variant_id": "asymmetric-ranges",
-      "pairing_status": "protocol_not_encoded",
-      "evidence_kind": "not_run",
-      "source_job_id": null,
-      "checks": {},
-      "reason": "原版的组合、前处理或特殊约束尚未在 SMLib 中表达为同一协议；不拿其他工况替代。"
+      "pairing_status": "matched_explicit_composition",
+      "evidence_kind": "fresh_run",
+      "source_job_id": "comp.33.asymmetric-ranges.smlib",
+      "checks": {
+        "source_case": true,
+        "fixture_identity": true,
+        "radius": true,
+        "native_call": true,
+        "selection": true,
+        "input_admission": true,
+        "no_source_feature_pass": true,
+        "mesh_exists": true,
+        "original_radius": true,
+        "case_definition": true
+      },
+      "reason": "按与 OCC 同协议的显式组合/数学参数在 SMLib 10.0.0 中独立构建，原生验证与 .smb 读回均通过；不计原生自动功能通过，仍待人工外观终审。"
     },
     {
       "number": 33,
       "variant_id": "asymmetric-clean",
-      "pairing_status": "protocol_not_encoded",
-      "evidence_kind": "not_run",
-      "source_job_id": null,
-      "checks": {},
-      "reason": "原版的组合、前处理或特殊约束尚未在 SMLib 中表达为同一协议；不拿其他工况替代。"
+      "pairing_status": "matched_explicit_composition",
+      "evidence_kind": "fresh_run",
+      "source_job_id": "comp.33.asymmetric-clean.smlib",
+      "checks": {
+        "source_case": true,
+        "fixture_identity": true,
+        "radius": true,
+        "native_call": true,
+        "selection": true,
+        "input_admission": true,
+        "no_source_feature_pass": true,
+        "mesh_exists": true,
+        "original_radius": true,
+        "case_definition": true
+      },
+      "reason": "按与 OCC 同协议的显式组合/数学参数在 SMLib 10.0.0 中独立构建，原生验证与 .smb 读回均通过；不计原生自动功能通过，仍待人工外观终审。"
     },
     {
       "number": 33,
@@ -1940,47 +2404,102 @@
     {
       "number": 34,
       "variant_id": "rho-050-compare",
-      "pairing_status": "protocol_not_encoded",
-      "evidence_kind": "not_run",
-      "source_job_id": null,
-      "checks": {},
-      "reason": "原版的组合、前处理或特殊约束尚未在 SMLib 中表达为同一协议；不拿其他工况替代。"
+      "pairing_status": "matched_explicit_composition",
+      "evidence_kind": "fresh_run",
+      "source_job_id": "comp.34.rho-050-compare.smlib",
+      "checks": {
+        "source_case": true,
+        "fixture_identity": true,
+        "radius": true,
+        "native_call": true,
+        "selection": true,
+        "input_admission": true,
+        "no_source_feature_pass": true,
+        "mesh_exists": true,
+        "original_radius": true,
+        "case_definition": true
+      },
+      "reason": "按与 OCC 同协议的显式组合/数学参数在 SMLib 10.0.0 中独立构建，原生验证与 .smb 读回均通过；不计原生自动功能通过，仍待人工外观终审。"
     },
     {
       "number": 34,
       "variant_id": "absolute-025",
-      "pairing_status": "protocol_not_encoded",
-      "evidence_kind": "not_run",
-      "source_job_id": null,
-      "checks": {},
-      "reason": "原版的组合、前处理或特殊约束尚未在 SMLib 中表达为同一协议；不拿其他工况替代。"
+      "pairing_status": "matched_explicit_composition",
+      "evidence_kind": "fresh_run",
+      "source_job_id": "comp.34.absolute-025.smlib",
+      "checks": {
+        "source_case": true,
+        "fixture_identity": true,
+        "radius": true,
+        "native_call": true,
+        "selection": true,
+        "input_admission": true,
+        "no_source_feature_pass": true,
+        "mesh_exists": true,
+        "original_radius": true,
+        "case_definition": true
+      },
+      "reason": "按与 OCC 同协议的显式组合/数学参数在 SMLib 10.0.0 中独立构建，原生验证与 .smb 读回均通过；不计原生自动功能通过，仍待人工外观终审。"
     },
     {
       "number": 34,
       "variant_id": "absolute-050",
-      "pairing_status": "protocol_not_encoded",
-      "evidence_kind": "not_run",
-      "source_job_id": null,
-      "checks": {},
-      "reason": "原版的组合、前处理或特殊约束尚未在 SMLib 中表达为同一协议；不拿其他工况替代。"
+      "pairing_status": "matched_explicit_composition",
+      "evidence_kind": "fresh_run",
+      "source_job_id": "comp.34.absolute-050.smlib",
+      "checks": {
+        "source_case": true,
+        "fixture_identity": true,
+        "radius": true,
+        "native_call": true,
+        "selection": true,
+        "input_admission": true,
+        "no_source_feature_pass": true,
+        "mesh_exists": true,
+        "original_radius": true,
+        "case_definition": true
+      },
+      "reason": "按与 OCC 同协议的显式组合/数学参数在 SMLib 10.0.0 中独立构建，原生验证与 .smb 读回均通过；不计原生自动功能通过，仍待人工外观终审。"
     },
     {
       "number": 34,
       "variant_id": "absolute-075",
-      "pairing_status": "protocol_not_encoded",
-      "evidence_kind": "not_run",
-      "source_job_id": null,
-      "checks": {},
-      "reason": "原版的组合、前处理或特殊约束尚未在 SMLib 中表达为同一协议；不拿其他工况替代。"
+      "pairing_status": "matched_explicit_composition",
+      "evidence_kind": "fresh_run",
+      "source_job_id": "comp.34.absolute-075.smlib",
+      "checks": {
+        "source_case": true,
+        "fixture_identity": true,
+        "radius": true,
+        "native_call": true,
+        "selection": true,
+        "input_admission": true,
+        "no_source_feature_pass": true,
+        "mesh_exists": true,
+        "original_radius": true,
+        "case_definition": true
+      },
+      "reason": "按与 OCC 同协议的显式组合/数学参数在 SMLib 10.0.0 中独立构建，原生验证与 .smb 读回均通过；不计原生自动功能通过，仍待人工外观终审。"
     },
     {
       "number": 34,
       "variant_id": "relative-050",
-      "pairing_status": "protocol_not_encoded",
-      "evidence_kind": "not_run",
-      "source_job_id": null,
-      "checks": {},
-      "reason": "原版的组合、前处理或特殊约束尚未在 SMLib 中表达为同一协议；不拿其他工况替代。"
+      "pairing_status": "matched_explicit_composition",
+      "evidence_kind": "fresh_run",
+      "source_job_id": "comp.34.relative-050.smlib",
+      "checks": {
+        "source_case": true,
+        "fixture_identity": true,
+        "radius": true,
+        "native_call": true,
+        "selection": true,
+        "input_admission": true,
+        "no_source_feature_pass": true,
+        "mesh_exists": true,
+        "original_radius": true,
+        "case_definition": true
+      },
+      "reason": "按与 OCC 同协议的显式组合/数学参数在 SMLib 10.0.0 中独立构建，原生验证与 .smb 读回均通过；不计原生自动功能通过，仍待人工外观终审。"
     },
     {
       "number": 34,
@@ -2004,47 +2523,102 @@
     {
       "number": 35,
       "variant_id": "proxy-s1p0",
-      "pairing_status": "protocol_not_encoded",
-      "evidence_kind": "not_run",
-      "source_job_id": null,
-      "checks": {},
-      "reason": "原版的组合、前处理或特殊约束尚未在 SMLib 中表达为同一协议；不拿其他工况替代。"
+      "pairing_status": "matched_explicit_composition",
+      "evidence_kind": "fresh_run",
+      "source_job_id": "comp.35.proxy-s1p0.smlib",
+      "checks": {
+        "source_case": true,
+        "fixture_identity": true,
+        "radius": true,
+        "native_call": true,
+        "selection": true,
+        "input_admission": true,
+        "no_source_feature_pass": true,
+        "mesh_exists": true,
+        "original_radius": true,
+        "case_definition": true
+      },
+      "reason": "按与 OCC 同协议的显式组合/数学参数在 SMLib 10.0.0 中独立构建，原生验证与 .smb 读回均通过；不计原生自动功能通过，仍待人工外观终审。"
     },
     {
       "number": 35,
       "variant_id": "proxy-s0p1",
-      "pairing_status": "protocol_not_encoded",
-      "evidence_kind": "not_run",
-      "source_job_id": null,
-      "checks": {},
-      "reason": "原版的组合、前处理或特殊约束尚未在 SMLib 中表达为同一协议；不拿其他工况替代。"
+      "pairing_status": "matched_explicit_composition",
+      "evidence_kind": "fresh_run",
+      "source_job_id": "comp.35.proxy-s0p1.smlib",
+      "checks": {
+        "source_case": true,
+        "fixture_identity": true,
+        "radius": true,
+        "native_call": true,
+        "selection": true,
+        "input_admission": true,
+        "no_source_feature_pass": true,
+        "mesh_exists": true,
+        "original_radius": true,
+        "case_definition": true
+      },
+      "reason": "按与 OCC 同协议的显式组合/数学参数在 SMLib 10.0.0 中独立构建，原生验证与 .smb 读回均通过；不计原生自动功能通过，仍待人工外观终审。"
     },
     {
       "number": 35,
       "variant_id": "proxy-s10p0",
-      "pairing_status": "protocol_not_encoded",
-      "evidence_kind": "not_run",
-      "source_job_id": null,
-      "checks": {},
-      "reason": "原版的组合、前处理或特殊约束尚未在 SMLib 中表达为同一协议；不拿其他工况替代。"
+      "pairing_status": "matched_explicit_composition",
+      "evidence_kind": "fresh_run",
+      "source_job_id": "comp.35.proxy-s10p0.smlib",
+      "checks": {
+        "source_case": true,
+        "fixture_identity": true,
+        "radius": true,
+        "native_call": true,
+        "selection": true,
+        "input_admission": true,
+        "no_source_feature_pass": true,
+        "mesh_exists": true,
+        "original_radius": true,
+        "case_definition": true
+      },
+      "reason": "按与 OCC 同协议的显式组合/数学参数在 SMLib 10.0.0 中独立构建，原生验证与 .smb 读回均通过；不计原生自动功能通过，仍待人工外观终审。"
     },
     {
       "number": 35,
       "variant_id": "default-circle-r13",
-      "pairing_status": "protocol_not_encoded",
-      "evidence_kind": "not_run",
-      "source_job_id": null,
-      "checks": {},
-      "reason": "原版的组合、前处理或特殊约束尚未在 SMLib 中表达为同一协议；不拿其他工况替代。"
+      "pairing_status": "matched_exact_operation_input",
+      "evidence_kind": "fresh_run",
+      "source_job_id": "parity.35.default-circle-r13.smlib",
+      "checks": {
+        "source_case": true,
+        "fixture_identity": true,
+        "radius": true,
+        "native_call": true,
+        "selection": true,
+        "input_admission": true,
+        "no_source_feature_pass": true,
+        "mesh_exists": true,
+        "original_radius": true,
+        "case_definition": true
+      },
+      "reason": "按与 OCC 同源/同操作输入及相同目标边与半径补跑 SMLib 10.0.0，原生调用返回 1000 且 SMB 读回通过；仍待人工外观终审。"
     },
     {
       "number": 35,
       "variant_id": "internal-c2-circle-r13",
-      "pairing_status": "protocol_not_encoded",
-      "evidence_kind": "not_run",
-      "source_job_id": null,
-      "checks": {},
-      "reason": "原版的组合、前处理或特殊约束尚未在 SMLib 中表达为同一协议；不拿其他工况替代。"
+      "pairing_status": "matched_exact_operation_input",
+      "evidence_kind": "fresh_run",
+      "source_job_id": "parity.35.internal-c2-circle-r13.smlib",
+      "checks": {
+        "source_case": true,
+        "fixture_identity": true,
+        "radius": true,
+        "native_call": true,
+        "selection": true,
+        "input_admission": true,
+        "no_source_feature_pass": true,
+        "mesh_exists": true,
+        "original_radius": true,
+        "case_definition": true
+      },
+      "reason": "按与 OCC 同源/同操作输入及相同目标边与半径补跑 SMLib 10.0.0，原生调用返回 1000 且 SMB 读回通过；仍待人工外观终审。"
     },
     {
       "number": 36,

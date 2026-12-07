@@ -97,10 +97,21 @@ def main():
      rows.append({'number':case['number'],'variant_id':v['id'],'pairing_status':kind,'checks':{'revision_request_missing':False}})
      continue
     if not new:jp=ROOT/f'data/jobs/{jobid}.json'
-    job=read(jp);summary=read(WEB/sm['summary']);ex=summary.get('execution',{});checks['source_case']=job['source_sha256']==case['source_sha256']==sm['source_sha256']==summary['source_sha256'];checks['fixture_identity']=sha(ROOT/job['source_fixture_json'])==job['source_fixture_sha256']==summary['source_fixture_sha256'];checks['radius']=abs(float(sm['radius_mm'])-float(job['radius_mm']))<1e-12 and abs(float(summary['radius_mm'])-float(job['radius_mm']))<1e-12;checks['native_call']=ex.get('native_call_started') is True;checks['selection']=summary.get('selection_passed') is True;checks['input_admission']=summary.get('input_import',{}).get('passed') is True;checks['no_source_feature_pass']=not sm.get('source_feature_passed')
+    job=read(jp);summary=read(WEB/sm['summary']);ex=summary.get('execution',{});checks['source_case']=job['source_sha256']==case['source_sha256']==sm['source_sha256']==summary['source_sha256'];checks['fixture_identity']=sha(ROOT/job['source_fixture_json'])==job['source_fixture_sha256']==summary['source_fixture_sha256']
+    if job.get('radius_mm') is None:
+     checks['radius']=sm.get('radius_mm') is None and summary.get('radius_mm') is None
+    else:
+     checks['radius']=sm.get('radius_mm') is not None and summary.get('radius_mm') is not None and abs(float(sm['radius_mm'])-float(job['radius_mm']))<1e-12 and abs(float(summary['radius_mm'])-float(job['radius_mm']))<1e-12
+    checks['native_call']=ex.get('native_call_started') is True;checks['selection']=summary.get('selection_passed') is True;checks['input_admission']=summary.get('input_import',{}).get('passed') is True;checks['no_source_feature_pass']=not sm.get('source_feature_passed')
     if sm.get('mesh'):checks['mesh_exists']=(WEB/sm['mesh']).is_file()
     if case.get('revision'):
      checks.update(revised_smlib_checks(case,v,sm,job,jp,summary))
+    elif new and job.get('role') in ('original_native_parity','original_explicit_composition'):
+     if job.get('radius_mm') is None:
+      checks['original_radius']=v.get('radius_mm') is None
+     else:
+      checks['original_radius']=v.get('radius_mm') is not None and abs(float(v['radius_mm'])-float(job['radius_mm']))<1e-12
+     checks['case_definition']=sha(ROOT/f'data/original-occ/cases/{case["number"]:02d}.json')==job['original_case_file_sha256']
     elif new:
      template=read(ROOT/f'data/jobs/{job["source_template_job_id"]}.json');checks['template_immutable']=sha(ROOT/f'data/jobs/{job["source_template_job_id"]}.json')==job['source_template_job_sha256'];checks['radius_only_change']=all(job.get(k)==template.get(k) for k in ['source_brep','source_sha256','source_fixture_json','source_fixture_sha256','component_index','targets','expected_input_kind','xsect_type','continuity','thumbweight']);checks['original_radius']=abs(float(v['radius_mm'])-float(job['radius_mm']))<1e-12;checks['case_definition']=sha(ROOT/f'data/original-occ/cases/{case["number"]:02d}.json')==job['original_case_file_sha256']
     else:checks['audited_match']=proof[key]['matched_known_request'] and jobid in proof[key]['selected_job_ids']

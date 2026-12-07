@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "job_id": "comp.18.plane-r8.smlib",
+  "role": "original_explicit_composition",
+  "number": 18,
+  "variant_id": "plane-r8",
+  "component_index": 1,
+  "radius_mm": 8.0,
+  "source_brep": "data/original-occ/fixtures/6c5821a4f88f6e16a5cbfdf943524b3fdbce38ba959798fd8f4e848e8f87910d.brep",
+  "source_sha256": "6c5821a4f88f6e16a5cbfdf943524b3fdbce38ba959798fd8f4e848e8f87910d",
+  "source_fixture_json": "data/fixtures/18.json",
+  "source_fixture_sha256": "ce22bf826baec2ec954b2eaf33024c355413107a12409a88e98d7372226febcf",
+  "original_case_file_sha256": "781479ce1f53e92c92579f24d2e2f27a6d18e7927bdde07225d21b2a01132a8c",
+  "method": "explicit_smlib_composition"
+}
